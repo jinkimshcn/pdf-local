@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>PDF Local · 업로드 없는 PDF 병합, 분할, 회전, 이미지 PDF 변환, 메타데이터 삭제 | Merge, split, rotate, images to PDF, strip metadata without uploading</title>
+    <meta name="description" content="브라우저에서만 처리하는 PDF 도구. 병합, 페이지 추출, 회전·재정렬, 이미지 PDF 변환, 메타데이터 삭제와 쪽번호. PDF가 서버로 전송되지 않습니다. Browser-only PDF merge, split, rotate, images to PDF, metadata wipe, and page numbers. PDFs never leave your device." />
+    <meta name="keywords" content="PDF merge, split PDF, extract PDF pages, rotate PDF, images to PDF, JPG to PDF, remove PDF metadata, page numbers, PDF 병합, PDF 분할, PDF 회전, 이미지 PDF, 메타데이터 삭제" />
+    <meta name="robots" content="index,follow" />
+    <meta name="google-site-verification" content="mxK98tR5WlJCBDQMYTrxXlJ8VPRVt_---oWSYVXvLMU" />
+    <meta name="theme-color" content="#0b0d11" />
+    <link rel="canonical" href="https://jinkimshcn.github.io/pdf-local/" />
+    <link rel="alternate" hreflang="ko" href="https://jinkimshcn.github.io/pdf-local/?lang=ko" />
+    <link rel="alternate" hreflang="en" href="https://jinkimshcn.github.io/pdf-local/?lang=en" />
+    <link rel="alternate" hreflang="x-default" href="https://jinkimshcn.github.io/pdf-local/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://jinkimshcn.github.io/pdf-local/" />
+    <meta property="og:title" content="PDF Local · 업로드 없는 PDF 병합, 분할, 회전, 이미지 변환, 메타데이터 삭제" />
+    <meta property="og:description" content="100% Local — Your PDFs Never Leave Your Device. Merge, split, rotate, convert images, strip metadata, and stamp page numbers in the browser." />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="PDF Local · Merge, split, rotate, images to PDF, strip metadata locally" />
+    <meta name="twitter:description" content="100% Local — Your PDFs Never Leave Your Device. No upload, no account, unlimited local use." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <noscript>
+      <style>
+        #guide-en.hidden,
+        #faq-en.hidden,
+        #seo-guides-en.hidden { display: block !important; }
+      </style>
+    </noscript>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebApplication",
+            "@id": "https://jinkimshcn.github.io/pdf-local/#app",
+            "name": "PDF Local",
+            "alternateName": ["PDF 로컬"],
+            "applicationCategory": "UtilitiesApplication",
+            "operatingSystem": "Any",
+            "browserRequirements": "Requires JavaScript",
+            "inLanguage": ["ko", "en"],
+            "description": "Browser-local PDF merge, split and extract, rotate and reorder, images to PDF, metadata wipe, and page numbers. PDFs never leave the device.",
+            "url": "https://jinkimshcn.github.io/pdf-local/",
+            "featureList": [
+              "Merge multiple PDFs locally",
+              "Split and extract PDF pages by range",
+              "Rotate and reorder PDF pages",
+              "Convert PNG JPG WebP images to PDF",
+              "Strip PDF metadata and stamp page numbers",
+              "100% client-side processing with no file upload"
+            ],
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://jinkimshcn.github.io/pdf-local/#faq",
+            "url": "https://jinkimshcn.github.io/pdf-local/",
+            "inLanguage": ["ko", "en"],
+            "isPartOf": { "@id": "https://jinkimshcn.github.io/pdf-local/#app" },
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "PDF Local이 파일을 서버로 보내나요",
+                "inLanguage": "ko",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "보내지 않습니다. pdf-lib와 pdfjs-dist가 브라우저 안에서 PDF를 읽고 쓰며 업로드, 계정, 외부 API가 없습니다"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "하루 사용 제한이 있나요",
+                "inLanguage": "ko",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "없습니다. 처리가 이 기기에서 끝나므로 서버 할당량이나 하루 횟수 제한이 없습니다"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "페이지 범위는 어떻게 쓰나요",
+                "inLanguage": "ko",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "1-3, 5, 8-10처럼 쉼표와 하이픈을 씁니다. 페이지 번호는 1부터이며 범위를 벗어나면 추출하지 않습니다"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "어떤 메타데이터가 지워지나요",
+                "inLanguage": "ko",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Title, Author, Subject, Creator, Producer, Keywords, 생성일과 수정일을 비우고 있으면 XMP 메타데이터 스트림도 제거합니다"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does PDF Local upload my files",
+                "inLanguage": "en",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. pdf-lib and pdfjs-dist read and write PDFs in the browser. There is no upload, account, or external API"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Is there a daily use limit",
+                "inLanguage": "en",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. Processing finishes on this device, so there is no server quota or daily cap"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How do page ranges work",
+                "inLanguage": "en",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Use commas and hyphens, for example 1-3, 5, 8-10. Pages are numbered from 1, and out-of-range values are rejected"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Which metadata fields are wiped",
+                "inLanguage": "en",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Title, Author, Subject, Creator, Producer, Keywords, creation date, and modification date are cleared, and the XMP metadata stream is removed when present"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#tool" data-i18n="skip">본문으로 건너뛰기</a>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <div class="brand-block">
+          <div class="brand">PDF Local</div>
+          <div class="privacy" id="privacy-badge" data-i18n="privacyBadge">100% 로컬 — PDF가 기기 밖으로 나가지 않습니다</div>
+        </div>
+        <div class="top-actions">
+          <span class="badge" data-i18n="noNetwork">네트워크 요청 없음</span>
+          <button class="lang-btn" id="lang-toggle" type="button" data-i18n="langSwitch" data-i18n-aria="langSwitchAria">EN</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section class="hero">
+        <h1>PDF Local</h1>
+        <p data-i18n="tagline">PDF 병합, 분할, 회전, 이미지 변환, 메타데이터 삭제를 이 기기 안에서 처리합니다</p>
+        <div class="privacy-hero" id="privacy-hero" data-i18n="privacyHero">100% Local — Your PDFs Never Leave Your Device</div>
+        <p class="hero-meta" data-i18n="unlimited">무제한 로컬 사용 · 계정 없음 · 업로드 없음</p>
+      </section>
+
+      <section id="tool">
+        <div class="tabs" role="tablist">
+          <button class="tab" id="tab-merge" role="tab" type="button" data-tab="merge" aria-selected="true" data-i18n="tabMerge">PDF 병합</button>
+          <button class="tab" id="tab-split" role="tab" type="button" data-tab="split" aria-selected="false" data-i18n="tabSplit">분할·페이지 추출</button>
+          <button class="tab" id="tab-organize" role="tab" type="button" data-tab="organize" aria-selected="false" data-i18n="tabOrganize">회전·페이지 재정렬</button>
+          <button class="tab" id="tab-img2pdf" role="tab" type="button" data-tab="img2pdf" aria-selected="false" data-i18n="tabImg2pdf">이미지 → PDF</button>
+          <button class="tab" id="tab-clean" role="tab" type="button" data-tab="clean" aria-selected="false" data-i18n="tabClean">메타데이터 삭제·쪽번호</button>
+        </div>
+
+        <section class="panel active" id="panel-merge" role="tabpanel">
+          <h2 data-i18n="tabMerge">PDF 병합</h2>
+          <p class="lead" data-i18n="mergeLead">여러 PDF를 놓고 순서를 바꾼 뒤 하나의 파일로 합칩니다. 업로드와 하루 사용 제한이 없습니다</p>
+          <div class="dropzone" id="merge-drop">
+            <strong data-i18n="dropPdfs">PDF 파일을 여러 개 놓거나 선택하세요</strong>
+            <span data-i18n="dropHint">파일은 이 기기 안에서만 읽습니다</span>
+            <div class="row">
+              <label class="file-btn"><span data-i18n="pickFiles">파일 선택</span><input id="merge-input" type="file" accept="application/pdf,.pdf" multiple hidden /></label>
+              <button class="btn" id="merge-sample" type="button" data-i18n="loadSample">샘플 PDF 불러오기</button>
+            </div>
+          </div>
+          <div class="file-list" id="merge-list"></div>
+          <p class="empty" id="merge-empty" data-i18n="emptyList">파일을 불러오면 목록이 여기에 나타납니다</p>
+          <div class="toolbar">
+            <button class="btn btn-primary" id="merge-run" type="button" data-i18n="mergeAction">PDF 병합 후 받기</button>
+          </div>
+          <p class="error hidden" id="merge-error"></p>
+          <p class="ok hidden" id="merge-ok"></p>
+        </section>
+
+        <section class="panel" id="panel-split" role="tabpanel">
+          <h2 data-i18n="tabSplit">분할·페이지 추출</h2>
+          <p class="lead" data-i18n="splitLead">페이지 미리보기를 보고 범위로 추출하거나 필요 없는 페이지를 지운 새 PDF를 만듭니다</p>
+          <div class="dropzone" id="split-drop">
+            <strong data-i18n="dropPdf">PDF 파일을 놓거나 선택하세요</strong>
+            <span data-i18n="dropHint">파일은 이 기기 안에서만 읽습니다</span>
+            <div class="row">
+              <label class="file-btn"><span data-i18n="pickFiles">파일 선택</span><input id="split-input" type="file" accept="application/pdf,.pdf" hidden /></label>
+              <button class="btn" id="split-sample" type="button" data-i18n="loadSample">샘플 PDF 불러오기</button>
+            </div>
+          </div>
+          <div class="field" style="margin-top:12px">
+            <label for="split-range" data-i18n="rangeLabel">페이지 범위</label>
+            <input id="split-range" type="text" data-i18n-placeholder="rangePlaceholder" placeholder="예: 1-3, 5, 8-10" />
+          </div>
+          <div class="page-grid" id="split-pages"></div>
+          <p class="empty" id="split-empty" data-i18n="emptyPages">PDF를 불러오면 페이지가 여기에 나타납니다</p>
+          <div class="toolbar">
+            <button class="btn btn-primary" id="split-extract" type="button" data-i18n="extractAction">선택 페이지 추출</button>
+            <button class="btn" id="split-delete" type="button" data-i18n="deleteAction">선택 페이지 삭제</button>
+            <button class="btn" id="split-all" type="button" data-i18n="splitAllAction">페이지마다 PDF로 분할</button>
+          </div>
+          <p class="error hidden" id="split-error"></p>
+          <p class="ok hidden" id="split-ok"></p>
+        </section>
+
+        <section class="panel" id="panel-organize" role="tabpanel">
+          <h2 data-i18n="tabOrganize">회전·페이지 재정렬</h2>
+          <p class="lead" data-i18n="organizeLead">페이지를 90°·180°·270° 회전하고 순서를 바꾼 뒤 저장합니다</p>
+          <div class="dropzone" id="organize-drop">
+            <strong data-i18n="dropPdf">PDF 파일을 놓거나 선택하세요</strong>
+            <span data-i18n="dropHint">파일은 이 기기 안에서만 읽습니다</span>
+            <div class="row">
+              <label class="file-btn"><span data-i18n="pickFiles">파일 선택</span><input id="organize-input" type="file" accept="application/pdf,.pdf" hidden /></label>
+              <button class="btn" id="organize-sample" type="button" data-i18n="loadSample">샘플 PDF 불러오기</button>
+            </div>
+          </div>
+          <div class="toolbar">
+            <button class="btn" id="organize-all-left" type="button" data-i18n="rotateAllLeft">전체 왼쪽 90°</button>
+            <button class="btn" id="organize-all-right" type="button" data-i18n="rotateAllRight">전체 오른쪽 90°</button>
+          </div>
+          <div class="page-grid" id="organize-pages"></div>
+          <p class="empty" id="organize-empty" data-i18n="emptyPages">PDF를 불러오면 페이지가 여기에 나타납니다</p>
+          <div class="toolbar">
+            <button class="btn btn-primary" id="organize-run" type="button" data-i18n="exportOrganized">정리한 PDF 받기</button>
+          </div>
+          <p class="error hidden" id="organize-error"></p>
+          <p class="ok hidden" id="organize-ok"></p>
+        </section>
+
+        <section class="panel" id="panel-img2pdf" role="tabpanel">
+          <h2 data-i18n="tabImg2pdf">이미지 → PDF</h2>
+          <p class="lead" data-i18n="imgLead">PNG, JPG, WebP를 놓고 용지와 여백을 고른 뒤 여러 장 PDF를 만듭니다</p>
+          <div class="dropzone" id="img-drop">
+            <strong data-i18n="dropImages">PNG, JPG, WebP 이미지를 놓거나 선택하세요</strong>
+            <span data-i18n="dropHint">파일은 이 기기 안에서만 읽습니다</span>
+            <div class="row">
+              <label class="file-btn"><span data-i18n="pickFiles">파일 선택</span><input id="img-input" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" multiple hidden /></label>
+              <button class="btn" id="img-sample" type="button" data-i18n="loadSampleImages">샘플 이미지 불러오기</button>
+            </div>
+          </div>
+          <div class="grid-2" style="margin-top:12px">
+            <div class="field">
+              <label for="img-size" data-i18n="pageSize">용지 크기</label>
+              <select id="img-size">
+                <option value="a4" data-i18n="sizeA4">A4</option>
+                <option value="letter" data-i18n="sizeLetter">US Letter</option>
+                <option value="fit" data-i18n="sizeFit">이미지에 맞춤</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="img-margin" data-i18n="marginMm">여백 (mm)</label>
+              <input id="img-margin" type="number" min="0" max="40" step="1" value="10" />
+            </div>
+          </div>
+          <div class="file-list" id="img-list"></div>
+          <p class="empty" id="img-empty" data-i18n="emptyList">파일을 불러오면 목록이 여기에 나타납니다</p>
+          <div class="toolbar">
+            <button class="btn btn-primary" id="img-run" type="button" data-i18n="makePdf">PDF 만들기</button>
+          </div>
+          <p class="error hidden" id="img-error"></p>
+          <p class="ok hidden" id="img-ok"></p>
+        </section>
+
+        <section class="panel" id="panel-clean" role="tabpanel">
+          <h2 data-i18n="tabClean">메타데이터 삭제·쪽번호</h2>
+          <p class="lead" data-i18n="cleanLead">Title, Author, Creator 같은 메타데이터를 확인하고 지운 뒤 필요하면 쪽번호를 넣습니다</p>
+          <div class="dropzone" id="clean-drop">
+            <strong data-i18n="dropPdf">PDF 파일을 놓거나 선택하세요</strong>
+            <span data-i18n="dropHint">파일은 이 기기 안에서만 읽습니다</span>
+            <div class="row">
+              <label class="file-btn"><span data-i18n="pickFiles">파일 선택</span><input id="clean-input" type="file" accept="application/pdf,.pdf" hidden /></label>
+              <button class="btn" id="clean-sample" type="button" data-i18n="loadSample">샘플 PDF 불러오기</button>
+            </div>
+          </div>
+          <h3 data-i18n="inspectMeta" style="margin:16px 0 8px;font-size:15px">메타데이터</h3>
+          <table class="meta-table" id="clean-meta">
+            <tbody></tbody>
+          </table>
+          <div class="checks">
+            <label class="check"><input id="clean-strip" type="checkbox" checked /><span data-i18n="stripMeta">메타데이터 완전 삭제</span></label>
+            <label class="check"><input id="clean-numbers" type="checkbox" /><span data-i18n="addNumbers">쪽번호 넣기</span></label>
+          </div>
+          <div class="grid-3">
+            <div class="field">
+              <label for="clean-format" data-i18n="numberFormat">쪽번호 형식</label>
+              <select id="clean-format">
+                <option value="slash" data-i18n="formatSlash">1 / N</option>
+                <option value="page" data-i18n="formatPage">Page 1</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="clean-position" data-i18n="numberPosition">위치</label>
+              <select id="clean-position">
+                <option value="bottom-center" data-i18n="posBottomCenter">하단 가운데</option>
+                <option value="bottom-left" data-i18n="posBottomLeft">하단 왼쪽</option>
+                <option value="bottom-right" data-i18n="posBottomRight">하단 오른쪽</option>
+                <option value="top-center" data-i18n="posTopCenter">상단 가운데</option>
+                <option value="top-left" data-i18n="posTopLeft">상단 왼쪽</option>
+                <option value="top-right" data-i18n="posTopRight">상단 오른쪽</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="clean-size" data-i18n="fontSize">글자 크기</label>
+              <input id="clean-size" type="number" min="8" max="36" step="1" value="11" />
+            </div>
+          </div>
+          <div class="toolbar">
+            <button class="btn btn-primary" id="clean-run" type="button" data-i18n="cleanAction">정리한 PDF 받기</button>
+          </div>
+          <p class="error hidden" id="clean-error"></p>
+          <p class="ok hidden" id="clean-ok"></p>
+        </section>
+      </section>
+
+      <section class="below">
+        <div class="guide" id="guide-ko" lang="ko">
+          <h2>PDF 작업 가이드</h2>
+          <article id="guide-merge-ko">
+            <h3>업로드 없이 PDF 병합</h3>
+            <p>온라인 병합 도구는 파일을 서버로 보낸 뒤 하루 횟수를 막는 경우가 있습니다. PDF Local은 이 탭에서 페이지를 복사합니다</p>
+            <h4>PDF Local에서 병합하는 순서</h4>
+            <ol class="steps">
+              <li>PDF 병합 탭에 파일을 놓거나 샘플을 불러옵니다</li>
+              <li>순서를 바꾸고 페이지 수를 확인합니다</li>
+              <li>병합된 PDF를 받습니다</li>
+            </ol>
+            <button class="btn jump-btn" type="button" data-jump-tab="merge">위 도구에서 바로 하기</button>
+          </article>
+          <article id="guide-split-ko">
+            <h3>PDF 페이지 로컬 분할과 추출</h3>
+            <p>긴 스캔에서 필요한 장만 남기려면 1-3, 5, 8-10 같은 범위를 쓰거나 페이지마다 PDF로 나눕니다</p>
+            <h4>페이지를 추출하는 순서</h4>
+            <ol class="steps">
+              <li>분할·페이지 추출 탭에서 PDF를 엽니다</li>
+              <li>미리보기를 보고 범위를 입력하거나 페이지를 고릅니다</li>
+              <li>추출, 삭제, 또는 전체 분할 후 결과를 받습니다</li>
+            </ol>
+            <button class="btn jump-btn" type="button" data-jump-tab="split">위 도구에서 바로 하기</button>
+          </article>
+          <article id="guide-organize-ko">
+            <h3>PDF 페이지 삭제·회전·재정렬</h3>
+            <p>빈 스캔 페이지를 빼고, 옆으로 누운 장을 돌리고, 표지를 앞으로 옮긴 뒤 새 PDF로 저장합니다</p>
+            <h4>페이지를 정리하는 순서</h4>
+            <ol class="steps">
+              <li>회전·페이지 재정렬 탭에서 PDF를 엽니다</li>
+              <li>페이지를 회전하거나 위아래로 옮깁니다</li>
+              <li>정리한 PDF를 받습니다</li>
+            </ol>
+            <button class="btn jump-btn" type="button" data-jump-tab="organize">위 도구에서 바로 하기</button>
+          </article>
+          <article id="guide-img-ko">
+            <h3>JPG PNG 이미지를 PDF로 변환</h3>
+            <p>영수증과 문서 사진을 A4, US Letter, 또는 이미지 맞춤 용지로 묶어 여러 장 PDF를 만듭니다</p>
+            <h4>이미지를 PDF로 만드는 순서</h4>
+            <ol class="steps">
+              <li>이미지 → PDF 탭에 PNG, JPG, WebP를 넣습니다</li>
+              <li>용지, 여백, 순서를 정합니다</li>
+              <li>PDF 만들기를 누릅니다</li>
+            </ol>
+            <button class="btn jump-btn" type="button" data-jump-tab="img2pdf">위 도구에서 바로 하기</button>
+          </article>
+          <article id="guide-clean-ko">
+            <h3>PDF 메타데이터 삭제와 쪽번호</h3>
+            <p>Author, Creator, 날짜 같은 숨은 필드를 확인하고 지운 뒤 필요하면 1 / N 쪽번호를 넣습니다</p>
+            <h4>PDF를 정리하는 순서</h4>
+            <ol class="steps">
+              <li>메타데이터 삭제·쪽번호 탭에서 PDF를 엽니다</li>
+              <li>메타데이터 표를 확인하고 삭제와 쪽번호 옵션을 고릅니다</li>
+              <li>정리한 PDF를 받습니다</li>
+            </ol>
+            <button class="btn jump-btn" type="button" data-jump-tab="clean">위 도구에서 바로 하기</button>
+          </article>
+        </div>
+
+        <div class="guide hidden" id="guide-en" lang="en">
+          <h2>PDF workflow guides</h2>
+          <article id="guide-merge-en">
+            <h3>Merge PDF without uploading</h3>
+            <p>Online merge tools often send files to a server and then cap daily use. PDF Local copies pages in this tab</p>
+            <h4>How to merge with PDF Local</h4>
+            <ol class="steps">
+              <li>Drop files on the Merge PDFs tab, or load the sample</li>
+              <li>Reorder the list and check each page count</li>
+              <li>Download the merged PDF</li>
+            </ol>
+            <button class="btn jump-btn" type="button" data-jump-tab="merge">Try this in the tool above</button>
+          </article>
+          <article id="guide-split-en">
+            <h3>Split and extract PDF pages locally</h3>
+            <p>Keep only the pages you need with a range such as 1-3, 5, 8-10, or split every page into its own PDF</p>
+            <h4>How to extract pages</h4>
+            <ol class="steps">
+              <li>Open the PDF in Split and Extract Pages</li>
+              <li>Check the thumbnails, then type a range or select pages</li>
+              <li>Extract, delete, or split every page, then download the result</li>
+            </ol>
+            <button class="btn jump-btn" type="button" data-jump-tab="split">Try this in the tool above</button>
+          </article>
+          <article id="guide-organize-en">
+            <h3>Delete, rotate, and reorder PDF pages</h3>
+            <p>Drop blank scan pages, turn a sideways sheet, and move the cover to the front, then save a new PDF</p>
+            <h4>How to organize pages</h4>
+            <ol class="steps">
+              <li>Open the PDF in Rotate and Reorder Pages</li>
+              <li>Rotate pages or move them up and down</li>
+              <li>Download the organized PDF</li>
+            </ol>
+            <button class="btn jump-btn" type="button" data-jump-tab="organize">Try this in the tool above</button>
+          </article>
+          <article id="guide-img-en">
+            <h3>Convert JPG and PNG images to PDF</h3>
+            <p>Turn receipt and document photos into a multi-page PDF on A4, US Letter, or fit-to-image pages</p>
+            <h4>How to build a PDF from images</h4>
+            <ol class="steps">
+              <li>Add PNG, JPG, or WebP files on the Images to PDF tab</li>
+              <li>Choose paper size, margin, and order</li>
+              <li>Click Create PDF</li>
+            </ol>
+            <button class="btn jump-btn" type="button" data-jump-tab="img2pdf">Try this in the tool above</button>
+          </article>
+          <article id="guide-clean-en">
+            <h3>Remove PDF metadata and add page numbers</h3>
+            <p>Inspect hidden fields such as Author, Creator, and dates, wipe them, and optionally stamp 1 / N page numbers</p>
+            <h4>How to clean a PDF</h4>
+            <ol class="steps">
+              <li>Open the PDF in Strip Metadata and Page Numbers</li>
+              <li>Review the metadata table and choose wipe and page-number options</li>
+              <li>Download the cleaned PDF</li>
+            </ol>
+            <button class="btn jump-btn" type="button" data-jump-tab="clean">Try this in the tool above</button>
+          </article>
+        </div>
+
+        <div class="faq" id="faq-ko" lang="ko">
+          <h2>자주 묻는 질문</h2>
+          <details>
+            <summary>PDF Local이 파일을 서버로 보내나요</summary>
+            <p>보내지 않습니다. pdf-lib와 pdfjs-dist가 브라우저 안에서 PDF를 읽고 쓰며 업로드, 계정, 외부 API가 없습니다</p>
+          </details>
+          <details>
+            <summary>하루 사용 제한이 있나요</summary>
+            <p>없습니다. 처리가 이 기기에서 끝나므로 서버 할당량이나 하루 횟수 제한이 없습니다</p>
+          </details>
+          <details>
+            <summary>페이지 범위는 어떻게 쓰나요</summary>
+            <p>1-3, 5, 8-10처럼 쉼표와 하이픈을 씁니다. 페이지 번호는 1부터이며 범위를 벗어나면 추출하지 않습니다</p>
+          </details>
+          <details>
+            <summary>어떤 메타데이터가 지워지나요</summary>
+            <p>Title, Author, Subject, Creator, Producer, Keywords, 생성일과 수정일을 비우고 있으면 XMP 메타데이터 스트림도 제거합니다</p>
+          </details>
+        </div>
+
+        <div class="faq hidden" id="faq-en" lang="en">
+          <h2>FAQ</h2>
+          <details>
+            <summary>Does PDF Local upload my files</summary>
+            <p>No. pdf-lib and pdfjs-dist read and write PDFs in the browser. There is no upload, account, or external API</p>
+          </details>
+          <details>
+            <summary>Is there a daily use limit</summary>
+            <p>No. Processing finishes on this device, so there is no server quota or daily cap</p>
+          </details>
+          <details>
+            <summary>How do page ranges work</summary>
+            <p>Use commas and hyphens, for example 1-3, 5, 8-10. Pages are numbered from 1, and out-of-range values are rejected</p>
+          </details>
+          <details>
+            <summary>Which metadata fields are wiped</summary>
+            <p>Title, Author, Subject, Creator, Producer, Keywords, creation date, and modification date are cleared, and the XMP metadata stream is removed when present</p>
+          </details>
+        </div>
+
+        <details class="seo-guides" id="seo-guides-ko" lang="ko">
+          <summary>가이드</summary>
+          <ul class="seo-guide-list">
+            <li><a href="./guides/merge-pdf-without-uploading-kr/">업로드 없이 PDF 병합</a></li>
+            <li><a href="./guides/split-extract-pdf-pages-local-kr/">PDF 페이지 로컬 분할·추출</a></li>
+            <li><a href="./guides/delete-reorder-pdf-pages-local-kr/">오프라인 PDF 페이지 삭제·재정렬</a></li>
+            <li><a href="./guides/rotate-pdf-pages-local-kr/">PDF 페이지 로컬 영구 회전</a></li>
+            <li><a href="./guides/images-to-pdf-local-kr/">JPG PNG 이미지를 로컬에서 PDF로 변환</a></li>
+            <li><a href="./guides/remove-pdf-metadata-page-numbers-kr/">PDF 메타데이터 삭제와 쪽번호</a></li>
+          </ul>
+        </details>
+        <details class="seo-guides hidden" id="seo-guides-en" lang="en">
+          <summary>Guides</summary>
+          <ul class="seo-guide-list">
+            <li><a href="./guides/merge-pdf-without-uploading/">Merge PDF without uploading</a></li>
+            <li><a href="./guides/split-extract-pdf-pages-local/">Split and extract PDF pages locally</a></li>
+            <li><a href="./guides/delete-reorder-pdf-pages-local/">Delete and reorder PDF pages offline</a></li>
+            <li><a href="./guides/rotate-pdf-pages-local/">Rotate PDF pages permanently locally</a></li>
+            <li><a href="./guides/images-to-pdf-local/">Convert JPG and PNG images to PDF locally</a></li>
+            <li><a href="./guides/remove-pdf-metadata-page-numbers/">Remove PDF metadata and add page numbers</a></li>
+          </ul>
+        </details>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap">
+        <span data-i18n="footerNote">PDF Local은 브라우저 전용 유틸리티입니다. 업로드, 계정, 외부 API가 없습니다</span>
+        · <a href="./third-party-licenses/" data-i18n="footerLicenses">서드파티 라이선스</a>
+        · <a href="https://jinkimshcn.github.io/sheetfix-local/" target="_blank" rel="noopener noreferrer" data-i18n="footerSheetFix">자매 도구 SheetFix Local</a>
+        · <a href="https://jinkimshcn.github.io/devclean-local/" target="_blank" rel="noopener noreferrer" data-i18n="footerDevClean">자매 도구 DevClean Local</a>
+        · <a href="https://jinkimshcn.github.io/imgclean-local/" target="_blank" rel="noopener noreferrer" data-i18n="footerImgClean">자매 도구 ImgClean Local</a>
+        · <a href="https://jinkimshcn.github.io/qr-local/" target="_blank" rel="noopener noreferrer" data-i18n="footerQr">자매 도구 QR Local</a>
+        · <a href="https://jinkim6.gumroad.com" target="_blank" rel="noopener noreferrer" data-i18n="footerGumroad">Gumroad</a>
+      </div>
+    </footer>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

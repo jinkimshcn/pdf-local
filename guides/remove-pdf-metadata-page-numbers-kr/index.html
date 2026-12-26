@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>PDF 메타데이터 삭제와 쪽번호 · PDF Local</title>
+    <meta name="description" content="PDF의 Title, Author, Subject, Creator, Producer, Keywords, 날짜를 확인하고 지운 뒤 1 / N 또는 Page 1 쪽번호를 넣을 수 있습니다" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0b0d11" />
+    <link rel="canonical" href="https://jinkimshcn.github.io/pdf-local/guides/remove-pdf-metadata-page-numbers-kr/" />
+    <link rel="alternate" hreflang="ko" href="https://jinkimshcn.github.io/pdf-local/guides/remove-pdf-metadata-page-numbers-kr/" />
+    <link rel="alternate" hreflang="en" href="https://jinkimshcn.github.io/pdf-local/guides/remove-pdf-metadata-page-numbers/" />
+    <link rel="alternate" hreflang="x-default" href="https://jinkimshcn.github.io/pdf-local/guides/remove-pdf-metadata-page-numbers/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://jinkimshcn.github.io/pdf-local/guides/remove-pdf-metadata-page-numbers-kr/" />
+    <meta property="og:title" content="PDF 메타데이터 삭제와 쪽번호" />
+    <meta property="og:description" content="PDF의 Title, Author, Subject, Creator, Producer, Keywords, 날짜를 확인하고 지운 뒤 1 / N 또는 Page 1 쪽번호를 넣을 수 있습니다" />
+    <meta property="og:locale" content="ko_KR" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="PDF 메타데이터 삭제와 쪽번호" />
+    <meta name="twitter:description" content="PDF의 Title, Author, Subject, Creator, Producer, Keywords, 날짜를 확인하고 지운 뒤 1 / N 또는 Page 1 쪽번호를 넣을 수 있습니다" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"ko","url":"https://jinkimshcn.github.io/pdf-local/guides/remove-pdf-metadata-page-numbers-kr/","mainEntity":[{"@type":"Question","name":"어떤 메타데이터 필드가 지워지나요","acceptedAnswer":{"@type":"Answer","text":"Title, Author, Subject, Creator, Producer, Keywords, CreationDate, ModificationDate와, 있으면 XMP 메타데이터 스트림입니다"}},{"@type":"Question","name":"메타데이터를 지우지 않고 쪽번호만 넣을 수 있나요","acceptedAnswer":{"@type":"Answer","text":"가능합니다. 번호만 필요하면 삭제를 끄고, 개인정보 정리가 필요하면 삭제를 켜 두면 됩니다"}},{"@type":"Question","name":"정리할 때 PDF가 업로드되나요","acceptedAnswer":{"@type":"Answer","text":"아니요. 확인, 삭제, 쪽번호 모두 탭 안의 pdf-lib로 실행됩니다"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"메타데이터를 지우고 쪽번호를 넣는 순서","inLanguage":"ko","url":"https://jinkimshcn.github.io/pdf-local/guides/remove-pdf-metadata-page-numbers-kr/","description":"PDF의 Title, Author, Subject, Creator, Producer, Keywords, 날짜를 확인하고 지운 뒤 1 / N 또는 Page 1 쪽번호를 넣을 수 있습니다","step":[{"@type":"HowToStep","position":1,"name":"단계 1","text":"메타데이터 삭제·쪽번호 탭에서 PDF를 불러옵니다"},{"@type":"HowToStep","position":2,"name":"단계 2","text":"메타데이터 표를 확인하고 삭제를 켠 뒤, 필요하면 형식·위치·크기로 쪽번호를 켭니다"},{"@type":"HowToStep","position":3,"name":"단계 3","text":"정리한 PDF를 받습니다. 확인과 다시 쓰기는 브라우저 안에서 끝납니다"}]}</script>
+  </head>
+  <body class="guide-page">
+    <a class="skip" href="#guide-main">본문으로 건너뛰기</a>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <div class="brand-block">
+          <a class="brand" href="../../?lang=ko">PDF Local</a>
+          <div class="privacy">100% 로컬 — PDF가 기기 밖으로 나가지 않습니다</div>
+        </div>
+        <div class="top-actions">
+          <span class="badge">네트워크 요청 없음</span>
+          <a class="lang-btn" href="../remove-pdf-metadata-page-numbers/">EN</a>
+        </div>
+      </div>
+    </header>
+    <main class="wrap" id="guide-main">
+      <article class="landing">
+        <p class="landing-kicker">PDF 작업 가이드</p>
+        <h1>로컬에서 PDF 메타데이터를 지우고 쪽번호 넣기</h1>
+        <p class="landing-lead">보이는 페이지가 깨끗해도 PDF에는 작성자, 프로그램, 시각이 남을 수 있습니다. 로컬 삭제는 파일을 공유하기 전에 그 필드를 비웁니다</p>
+        <p class="landing-actions">
+          <a class="btn btn-primary jump-btn" href="../../?tab=clean&lang=ko">메타데이터 삭제·쪽번호 열기</a>
+          <a class="btn" href="../../?lang=ko">PDF Local 홈</a>
+        </p>
+        <section>
+          <h2>메타데이터가 드러낼 수 있는 정보</h2>
+          <div class="cause-grid">
+            <article class="cause-card">
+              <h3>Author와 Creator가 파일과 함께 이동</h3>
+              <p>오피스 내보내기는 사용자 이름과 PDF를 만든 앱을 적는 경우가 많습니다. 지우기 전까지 그 문자열이 남습니다</p>
+              <p class="cause-index">원인 1</p>
+            </article>
+<article class="cause-card">
+              <h3>날짜가 초안 이동 시각을 보여 줌</h3>
+              <p>생성·수정 시각은 내부 일정을 드러낼 수 있습니다. 개인정보 정리는 다른 Info 필드와 함께 날짜를 제거합니다</p>
+              <p class="cause-index">원인 2</p>
+            </article>
+<article class="cause-card">
+              <h3>공유 패킷에는 쪽번호가 필요</h3>
+              <p>페이지를 합치거나 추출한 뒤에는 인쇄본에 1 / N 또는 Page 1이 있으면 인용하기 쉽습니다</p>
+              <p class="cause-index">원인 3</p>
+            </article>
+          </div>
+        </section>
+        <section>
+          <h2>정리와 쪽번호 선택</h2>
+          <div class="guide-table-wrap">
+            <table class="guide-table">
+              <thead><tr><th>필드 또는 표시</th><th>중요한 이유</th><th>로컬 동작</th></tr></thead>
+              <tbody>
+                <tr><td>Title, Author, Subject, Keywords</td><td>사람이나 프로젝트 이름이 될 수 있음</td><td>확인한 뒤 삭제</td></tr>
+<tr><td>Creator, Producer, 날짜</td><td>프로그램과 일정이 드러날 수 있음</td><td>Info 사전 비우기</td></tr>
+<tr><td>바닥글 번호</td><td>페이지를 인용하기 쉽게 함</td><td>1 / N 또는 Page 1 찍기</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section>
+          <h2>메타데이터를 지우고 쪽번호를 넣는 순서</h2>
+          <ol class="steps"><li>메타데이터 삭제·쪽번호 탭에서 PDF를 불러옵니다</li>
+<li>메타데이터 표를 확인하고 삭제를 켠 뒤, 필요하면 형식·위치·크기로 쪽번호를 켭니다</li>
+<li>정리한 PDF를 받습니다. 확인과 다시 쓰기는 브라우저 안에서 끝납니다</li></ol>
+        </section>
+        <section class="faq">
+          <h2>자주 묻는 질문</h2>
+          <details>
+              <summary>어떤 메타데이터 필드가 지워지나요</summary>
+              <p>Title, Author, Subject, Creator, Producer, Keywords, CreationDate, ModificationDate와, 있으면 XMP 메타데이터 스트림입니다</p>
+            </details>
+<details>
+              <summary>메타데이터를 지우지 않고 쪽번호만 넣을 수 있나요</summary>
+              <p>가능합니다. 번호만 필요하면 삭제를 끄고, 개인정보 정리가 필요하면 삭제를 켜 두면 됩니다</p>
+            </details>
+<details>
+              <summary>정리할 때 PDF가 업로드되나요</summary>
+              <p>아니요. 확인, 삭제, 쪽번호 모두 탭 안의 pdf-lib로 실행됩니다</p>
+            </details>
+        </section>
+        <section class="related-guides">
+          <h2>관련 가이드</h2>
+          <ul>
+            <li><a href="../merge-pdf-without-uploading-kr/">서버에 올리지 않고 PDF 병합하기</a></li>
+<li><a href="../images-to-pdf-local-kr/">JPG, PNG, WebP 이미지를 로컬에서 PDF로 변환하기</a></li>
+            <li><a href="../../?lang=ko">PDF Local 홈으로 돌아가기</a></li>
+          </ul>
+        </section>
+      </article>
+    </main>
+    <footer class="footer">
+      <div class="wrap">PDF Local은 브라우저 전용 유틸리티입니다. 업로드, 계정, 외부 API가 없습니다 · <a href="../../third-party-licenses/?lang=ko">서드파티 라이선스</a> · <a href="https://jinkimshcn.github.io/sheetfix-local/" target="_blank" rel="noopener noreferrer">SheetFix Local</a> · <a href="https://jinkimshcn.github.io/devclean-local/" target="_blank" rel="noopener noreferrer">DevClean Local</a> · <a href="https://jinkimshcn.github.io/imgclean-local/" target="_blank" rel="noopener noreferrer">ImgClean Local</a> · <a href="https://jinkimshcn.github.io/qr-local/" target="_blank" rel="noopener noreferrer">QR Local</a> · <a href="https://jinkim6.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad</a></div>
+    </footer>
+  </body>
+</html>

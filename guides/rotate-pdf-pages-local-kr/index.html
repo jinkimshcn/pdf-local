@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>PDF 페이지 로컬 영구 회전 · PDF Local</title>
+    <meta name="description" content="PDF 페이지를 90, 180, 270도 회전하고 파일에 저장합니다. 페이지별 또는 전체 회전 후 로컬에서 받습니다" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0b0d11" />
+    <link rel="canonical" href="https://jinkimshcn.github.io/pdf-local/guides/rotate-pdf-pages-local-kr/" />
+    <link rel="alternate" hreflang="ko" href="https://jinkimshcn.github.io/pdf-local/guides/rotate-pdf-pages-local-kr/" />
+    <link rel="alternate" hreflang="en" href="https://jinkimshcn.github.io/pdf-local/guides/rotate-pdf-pages-local/" />
+    <link rel="alternate" hreflang="x-default" href="https://jinkimshcn.github.io/pdf-local/guides/rotate-pdf-pages-local/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://jinkimshcn.github.io/pdf-local/guides/rotate-pdf-pages-local-kr/" />
+    <meta property="og:title" content="PDF 페이지 로컬 영구 회전" />
+    <meta property="og:description" content="PDF 페이지를 90, 180, 270도 회전하고 파일에 저장합니다. 페이지별 또는 전체 회전 후 로컬에서 받습니다" />
+    <meta property="og:locale" content="ko_KR" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="PDF 페이지 로컬 영구 회전" />
+    <meta name="twitter:description" content="PDF 페이지를 90, 180, 270도 회전하고 파일에 저장합니다. 페이지별 또는 전체 회전 후 로컬에서 받습니다" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"ko","url":"https://jinkimshcn.github.io/pdf-local/guides/rotate-pdf-pages-local-kr/","mainEntity":[{"@type":"Question","name":"회전이 영구적인가요","acceptedAnswer":{"@type":"Answer","text":"그렇습니다. 저장할 때 페이지 회전값을 PDF에 쓰므로 다른 리더도 새 각도로 엽니다"}},{"@type":"Question","name":"한 페이지만 회전할 수 있나요","acceptedAnswer":{"@type":"Answer","text":"가능합니다. 각 페이지 카드에 회전 버튼이 있습니다"}},{"@type":"Question","name":"회전할 때 스캔이 업로드되나요","acceptedAnswer":{"@type":"Answer","text":"아니요. 미리보기와 다시 쓴 PDF는 브라우저 안에 남습니다"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"로컬에서 PDF 페이지를 회전하는 순서","inLanguage":"ko","url":"https://jinkimshcn.github.io/pdf-local/guides/rotate-pdf-pages-local-kr/","description":"PDF 페이지를 90, 180, 270도 회전하고 파일에 저장합니다. 페이지별 또는 전체 회전 후 로컬에서 받습니다","step":[{"@type":"HowToStep","position":1,"name":"단계 1","text":"회전·페이지 재정렬 탭에서 PDF를 불러옵니다"},{"@type":"HowToStep","position":2,"name":"단계 2","text":"한 페이지 또는 전체를 90, 180, 270도 회전하고 미리보기를 확인합니다"},{"@type":"HowToStep","position":3,"name":"단계 3","text":"수정한 PDF를 받아 회전값이 파일에 저장되게 합니다"}]}</script>
+  </head>
+  <body class="guide-page">
+    <a class="skip" href="#guide-main">본문으로 건너뛰기</a>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <div class="brand-block">
+          <a class="brand" href="../../?lang=ko">PDF Local</a>
+          <div class="privacy">100% 로컬 — PDF가 기기 밖으로 나가지 않습니다</div>
+        </div>
+        <div class="top-actions">
+          <span class="badge">네트워크 요청 없음</span>
+          <a class="lang-btn" href="../rotate-pdf-pages-local/">EN</a>
+        </div>
+      </div>
+    </header>
+    <main class="wrap" id="guide-main">
+      <article class="landing">
+        <p class="landing-kicker">PDF 작업 가이드</p>
+        <h1>이 기기에서 PDF 페이지를 영구 회전하기</h1>
+        <p class="landing-lead">휴대폰 스캔은 옆으로 누운 경우가 많습니다. 뷰어에서 화면만 돌리면 다음 사람은 원래 각도를 봅니다. 페이지 회전값을 PDF에 써야 유지됩니다</p>
+        <p class="landing-actions">
+          <a class="btn btn-primary jump-btn" href="../../?tab=organize&lang=ko">회전·페이지 재정렬 열기</a>
+          <a class="btn" href="../../?lang=ko">PDF Local 홈</a>
+        </p>
+        <section>
+          <h2>저장되는 회전이 필요한 이유</h2>
+          <div class="cause-grid">
+            <article class="cause-card">
+              <h3>뷰어의 임시 회전은 사라짐</h3>
+              <p>리더에서 돌린 각도는 그 세션에만 남을 수 있습니다. 페이지에 /Rotate를 쓰면 다른 앱에서도 같은 각도가 유지됩니다</p>
+              <p class="cause-index">원인 1</p>
+            </article>
+<article class="cause-card">
+              <h3>일부 페이지만 누워 있음</h3>
+              <p>섞인 패킷에는 가로 장표가 한 장만 있을 수 있습니다. 페이지별 회전은 이미 바로 선 페이지를 건드리지 않습니다</p>
+              <p class="cause-index">원인 2</p>
+            </article>
+<article class="cause-card">
+              <h3>업로드 회전기는 스캔을 봄</h3>
+              <p>문서 사진에는 이름과 주소가 들어 있을 수 있습니다. 로컬 회전은 그 픽셀을 기기에 둡니다</p>
+              <p class="cause-index">원인 3</p>
+            </article>
+          </div>
+        </section>
+        <section>
+          <h2>회전 선택</h2>
+          <div class="guide-table-wrap">
+            <table class="guide-table">
+              <thead><tr><th>보이는 상태</th><th>회전</th><th>저장 결과</th></tr></thead>
+              <tbody>
+                <tr><td>페이지가 옆으로 누움</td><td>왼쪽 또는 오른쪽 90도</td><td>받은 PDF에서 바로 선 페이지</td></tr>
+<tr><td>페이지가 뒤집힘</td><td>180도</td><td>글자가 다시 위에서 아래로 읽힘</td></tr>
+<tr><td>모든 페이지가 누움</td><td>전체 회전</td><td>파일 전체가 새 각도를 가짐</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section>
+          <h2>로컬에서 PDF 페이지를 회전하는 순서</h2>
+          <ol class="steps"><li>회전·페이지 재정렬 탭에서 PDF를 불러옵니다</li>
+<li>한 페이지 또는 전체를 90, 180, 270도 회전하고 미리보기를 확인합니다</li>
+<li>수정한 PDF를 받아 회전값이 파일에 저장되게 합니다</li></ol>
+        </section>
+        <section class="faq">
+          <h2>자주 묻는 질문</h2>
+          <details>
+              <summary>회전이 영구적인가요</summary>
+              <p>그렇습니다. 저장할 때 페이지 회전값을 PDF에 쓰므로 다른 리더도 새 각도로 엽니다</p>
+            </details>
+<details>
+              <summary>한 페이지만 회전할 수 있나요</summary>
+              <p>가능합니다. 각 페이지 카드에 회전 버튼이 있습니다</p>
+            </details>
+<details>
+              <summary>회전할 때 스캔이 업로드되나요</summary>
+              <p>아니요. 미리보기와 다시 쓴 PDF는 브라우저 안에 남습니다</p>
+            </details>
+        </section>
+        <section class="related-guides">
+          <h2>관련 가이드</h2>
+          <ul>
+            <li><a href="../delete-reorder-pdf-pages-local-kr/">오프라인에서 PDF 페이지를 삭제하고 재정렬하기</a></li>
+<li><a href="../split-extract-pdf-pages-local-kr/">이 기기에서 PDF 페이지 분할하고 추출하기</a></li>
+            <li><a href="../../?lang=ko">PDF Local 홈으로 돌아가기</a></li>
+          </ul>
+        </section>
+      </article>
+    </main>
+    <footer class="footer">
+      <div class="wrap">PDF Local은 브라우저 전용 유틸리티입니다. 업로드, 계정, 외부 API가 없습니다 · <a href="../../third-party-licenses/?lang=ko">서드파티 라이선스</a> · <a href="https://jinkimshcn.github.io/sheetfix-local/" target="_blank" rel="noopener noreferrer">SheetFix Local</a> · <a href="https://jinkimshcn.github.io/devclean-local/" target="_blank" rel="noopener noreferrer">DevClean Local</a> · <a href="https://jinkimshcn.github.io/imgclean-local/" target="_blank" rel="noopener noreferrer">ImgClean Local</a> · <a href="https://jinkimshcn.github.io/qr-local/" target="_blank" rel="noopener noreferrer">QR Local</a> · <a href="https://jinkim6.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad</a></div>
+    </footer>
+  </body>
+</html>
