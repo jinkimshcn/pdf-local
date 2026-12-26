@@ -53,7 +53,11 @@ describe('static SEO guide pages', () => {
       assert.match(html, /https:\/\/jinkimshcn\.github\.io\/devclean-local\//);
       assert.match(html, /https:\/\/jinkimshcn\.github\.io\/imgclean-local\//);
       assert.match(html, /https:\/\/jinkimshcn\.github\.io\/qr-local\//);
-      assert.match(html, /https:\/\/jinkim6\.gumroad\.com/);
+      assert.match(html, /https:\/\/jinkimshcn\.github\.io\/kbeauty-local\//);
+      assert.match(html, /https:\/\/jinkim6\.gumroad\.com\/\?utm_source=pdf-local/);
+      assert.match(html, /connect-src 'none'/);
+      assert.match(html, /og:image/);
+      assert.match(html, /id="guide-main" tabindex="-1"/);
       assert.equal(/fonts\.googleapis|googletagmanager|google-analytics|gtag\(/i.test(html), false);
       assert.equal(/<script[^>]+src="https?:/i.test(html), false);
 

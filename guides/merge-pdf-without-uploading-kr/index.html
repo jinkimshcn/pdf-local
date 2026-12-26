@@ -3,6 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <title>업로드 없이 PDF 병합 · PDF Local</title>
     <meta name="description" content="브라우저에서 PDF를 합칩니다. 서버 업로드, 계정, 하루 사용 제한이 없고 파일 순서와 페이지 수를 확인한 뒤 저장합니다" />
     <meta name="robots" content="index,follow" />
@@ -16,9 +18,13 @@
     <meta property="og:title" content="업로드 없이 PDF 병합" />
     <meta property="og:description" content="브라우저에서 PDF를 합칩니다. 서버 업로드, 계정, 하루 사용 제한이 없고 파일 순서와 페이지 수를 확인한 뒤 저장합니다" />
     <meta property="og:locale" content="ko_KR" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="https://jinkimshcn.github.io/pdf-local/og-card.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="업로드 없이 PDF 병합" />
     <meta name="twitter:description" content="브라우저에서 PDF를 합칩니다. 서버 업로드, 계정, 하루 사용 제한이 없고 파일 순서와 페이지 수를 확인한 뒤 저장합니다" />
+    <meta name="twitter:image" content="https://jinkimshcn.github.io/pdf-local/og-card.png" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/src/styles.css" />
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"ko","url":"https://jinkimshcn.github.io/pdf-local/guides/merge-pdf-without-uploading-kr/","mainEntity":[{"@type":"Question","name":"PDF Local이 병합을 위해 파일을 업로드하나요","acceptedAnswer":{"@type":"Answer","text":"아니요. pdf-lib가 브라우저에서 페이지를 복사하고 다운로드는 로컬 Blob입니다"}},{"@type":"Question","name":"하루 병합 제한이 있나요","acceptedAnswer":{"@type":"Answer","text":"없습니다. 처리가 기기 안에서 끝나므로 서버 할당량이 없습니다"}},{"@type":"Question","name":"PDF를 두 개보다 많이 합칠 수 있나요","acceptedAnswer":{"@type":"Answer","text":"가능합니다. 브라우저가 담을 수 있는 만큼 추가한 뒤 순서를 정하면 됩니다"}}]}</script>
@@ -38,7 +44,7 @@
         </div>
       </div>
     </header>
-    <main class="wrap" id="guide-main">
+    <main class="wrap" id="guide-main" tabindex="-1">
       <article class="landing">
         <p class="landing-kicker">PDF 작업 가이드</p>
         <h1>서버에 올리지 않고 PDF 병합하기</h1>
@@ -112,7 +118,17 @@
       </article>
     </main>
     <footer class="footer">
-      <div class="wrap">PDF Local은 브라우저 전용 유틸리티입니다. 업로드, 계정, 외부 API가 없습니다 · <a href="../../third-party-licenses/?lang=ko">서드파티 라이선스</a> · <a href="https://jinkimshcn.github.io/sheetfix-local/" target="_blank" rel="noopener noreferrer">SheetFix Local</a> · <a href="https://jinkimshcn.github.io/devclean-local/" target="_blank" rel="noopener noreferrer">DevClean Local</a> · <a href="https://jinkimshcn.github.io/imgclean-local/" target="_blank" rel="noopener noreferrer">ImgClean Local</a> · <a href="https://jinkimshcn.github.io/qr-local/" target="_blank" rel="noopener noreferrer">QR Local</a> · <a href="https://jinkim6.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad</a></div>
+      <div class="wrap">PDF Local은 브라우저 전용 유틸리티입니다. 업로드, 계정, 외부 API가 없습니다
+        <nav class="footer-nav" aria-label="자매 도구와 스토어">
+          <a href="../../third-party-licenses/?lang=ko">서드파티 라이선스</a>
+          <a href="https://jinkimshcn.github.io/sheetfix-local/?utm_source=pdf-local&utm_medium=sister_cta&utm_campaign=guide" target="_blank" rel="noopener noreferrer">SheetFix Local</a>
+          <a href="https://jinkimshcn.github.io/devclean-local/?utm_source=pdf-local&utm_medium=sister_cta&utm_campaign=guide" target="_blank" rel="noopener noreferrer">DevClean Local</a>
+          <a href="https://jinkimshcn.github.io/imgclean-local/?utm_source=pdf-local&utm_medium=sister_cta&utm_campaign=guide" target="_blank" rel="noopener noreferrer">ImgClean Local</a>
+          <a href="https://jinkimshcn.github.io/qr-local/?utm_source=pdf-local&utm_medium=sister_cta&utm_campaign=guide" target="_blank" rel="noopener noreferrer">QR Local</a>
+          <a href="https://jinkimshcn.github.io/kbeauty-local/?utm_source=pdf-local&utm_medium=sister_cta&utm_campaign=guide" target="_blank" rel="noopener noreferrer">K-Beauty Local</a>
+          <a href="https://jinkim6.gumroad.com/?utm_source=pdf-local&utm_medium=footer_cta&utm_campaign=store_home&utm_content=kr" target="_blank" rel="noopener noreferrer">Gumroad</a>
+        </nav>
+      </div>
     </footer>
   </body>
 </html>

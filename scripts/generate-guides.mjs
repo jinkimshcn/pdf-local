@@ -2,6 +2,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GUIDES, SITE, getGuide } from '../src/guides-data.js';
+import { CSP_CONTENT, OG_IMAGE, gumroadUrl, sisterUrl, SISTER_TOOLS } from '../src/site-security.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -85,6 +86,8 @@ function renderGuide(guide) {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta http-equiv="Content-Security-Policy" content="${CSP_CONTENT}" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <title>${escapeHtml(guide.title)} · PDF Local</title>
     <meta name="description" content="${escapeHtml(guide.description)}" />
     <meta name="robots" content="index,follow" />
@@ -98,9 +101,13 @@ function renderGuide(guide) {
     <meta property="og:title" content="${escapeHtml(guide.title)}" />
     <meta property="og:description" content="${escapeHtml(guide.description)}" />
     <meta property="og:locale" content="${isKo ? 'ko_KR' : 'en_US'}" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="${OG_IMAGE}" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${escapeHtml(guide.title)}" />
     <meta name="twitter:description" content="${escapeHtml(guide.description)}" />
+    <meta name="twitter:image" content="${OG_IMAGE}" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/src/styles.css" />
     <script type="application/ld+json">${JSON.stringify(faqLd)}</script>
@@ -120,7 +127,7 @@ function renderGuide(guide) {
         </div>
       </div>
     </header>
-    <main class="wrap" id="guide-main">
+    <main class="wrap" id="guide-main" tabindex="-1">
       <article class="landing">
         <p class="landing-kicker">${isKo ? 'PDF 작업 가이드' : 'PDF workflow guide'}</p>
         <h1>${escapeHtml(guide.h1)}</h1>
@@ -164,7 +171,13 @@ function renderGuide(guide) {
       </article>
     </main>
     <footer class="footer">
-      <div class="wrap">${isKo ? 'PDF Local은 브라우저 전용 유틸리티입니다. 업로드, 계정, 외부 API가 없습니다' : 'PDF Local is a browser-only utility. No uploads, accounts, or external APIs'} · <a href="../../third-party-licenses/?lang=${guide.lang}">${isKo ? '서드파티 라이선스' : 'Third-Party Licenses'}</a> · <a href="https://jinkimshcn.github.io/sheetfix-local/" target="_blank" rel="noopener noreferrer">SheetFix Local</a> · <a href="https://jinkimshcn.github.io/devclean-local/" target="_blank" rel="noopener noreferrer">DevClean Local</a> · <a href="https://jinkimshcn.github.io/imgclean-local/" target="_blank" rel="noopener noreferrer">ImgClean Local</a> · <a href="https://jinkimshcn.github.io/qr-local/" target="_blank" rel="noopener noreferrer">QR Local</a> · <a href="https://jinkim6.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad</a></div>
+      <div class="wrap">${isKo ? 'PDF Local은 브라우저 전용 유틸리티입니다. 업로드, 계정, 외부 API가 없습니다' : 'PDF Local is a browser-only utility. No uploads, accounts, or external APIs'}
+        <nav class="footer-nav" aria-label="${isKo ? '자매 도구와 스토어' : 'Sister tools and store'}">
+          <a href="../../third-party-licenses/?lang=${guide.lang}">${isKo ? '서드파티 라이선스' : 'Third-Party Licenses'}</a>
+          ${SISTER_TOOLS.map((tool) => `<a href="${sisterUrl(tool.href, 'guide')}" target="_blank" rel="noopener noreferrer">${tool.name}</a>`).join('\n          ')}
+          <a href="${gumroadUrl({ medium: 'footer_cta', campaign: 'store_home', content: isKo ? 'kr' : 'en' })}" target="_blank" rel="noopener noreferrer">Gumroad</a>
+        </nav>
+      </div>
     </footer>
   </body>
 </html>

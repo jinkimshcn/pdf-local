@@ -3,6 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <title>Convert JPG and PNG images to PDF locally · PDF Local</title>
     <meta name="description" content="Turn JPG, PNG, and WebP images into a multi-page PDF in the browser. Choose A4, US Letter, or fit-to-image, set a margin, and download with no upload" />
     <meta name="robots" content="index,follow" />
@@ -16,9 +18,13 @@
     <meta property="og:title" content="Convert JPG and PNG images to PDF locally" />
     <meta property="og:description" content="Turn JPG, PNG, and WebP images into a multi-page PDF in the browser. Choose A4, US Letter, or fit-to-image, set a margin, and download with no upload" />
     <meta property="og:locale" content="en_US" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="https://jinkimshcn.github.io/pdf-local/og-card.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Convert JPG and PNG images to PDF locally" />
     <meta name="twitter:description" content="Turn JPG, PNG, and WebP images into a multi-page PDF in the browser. Choose A4, US Letter, or fit-to-image, set a margin, and download with no upload" />
+    <meta name="twitter:image" content="https://jinkimshcn.github.io/pdf-local/og-card.png" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/src/styles.css" />
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","url":"https://jinkimshcn.github.io/pdf-local/guides/images-to-pdf-local/","mainEntity":[{"@type":"Question","name":"Which image types work","acceptedAnswer":{"@type":"Answer","text":"PNG, JPG, and WebP. WebP is decoded in the browser and stored as a page image"}},{"@type":"Question","name":"Can each photo become its own page","acceptedAnswer":{"@type":"Answer","text":"Yes. The tool writes one page per image in the list order"}},{"@type":"Question","name":"Does conversion upload the photos","acceptedAnswer":{"@type":"Answer","text":"No. Decoding and PDF writing both run in the tab"}}]}</script>
@@ -38,7 +44,7 @@
         </div>
       </div>
     </header>
-    <main class="wrap" id="guide-main">
+    <main class="wrap" id="guide-main" tabindex="-1">
       <article class="landing">
         <p class="landing-kicker">PDF workflow guide</p>
         <h1>Convert JPG, PNG, and WebP images to PDF locally</h1>
@@ -112,7 +118,17 @@
       </article>
     </main>
     <footer class="footer">
-      <div class="wrap">PDF Local is a browser-only utility. No uploads, accounts, or external APIs · <a href="../../third-party-licenses/?lang=en">Third-Party Licenses</a> · <a href="https://jinkimshcn.github.io/sheetfix-local/" target="_blank" rel="noopener noreferrer">SheetFix Local</a> · <a href="https://jinkimshcn.github.io/devclean-local/" target="_blank" rel="noopener noreferrer">DevClean Local</a> · <a href="https://jinkimshcn.github.io/imgclean-local/" target="_blank" rel="noopener noreferrer">ImgClean Local</a> · <a href="https://jinkimshcn.github.io/qr-local/" target="_blank" rel="noopener noreferrer">QR Local</a> · <a href="https://jinkim6.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad</a></div>
+      <div class="wrap">PDF Local is a browser-only utility. No uploads, accounts, or external APIs
+        <nav class="footer-nav" aria-label="Sister tools and store">
+          <a href="../../third-party-licenses/?lang=en">Third-Party Licenses</a>
+          <a href="https://jinkimshcn.github.io/sheetfix-local/?utm_source=pdf-local&utm_medium=sister_cta&utm_campaign=guide" target="_blank" rel="noopener noreferrer">SheetFix Local</a>
+          <a href="https://jinkimshcn.github.io/devclean-local/?utm_source=pdf-local&utm_medium=sister_cta&utm_campaign=guide" target="_blank" rel="noopener noreferrer">DevClean Local</a>
+          <a href="https://jinkimshcn.github.io/imgclean-local/?utm_source=pdf-local&utm_medium=sister_cta&utm_campaign=guide" target="_blank" rel="noopener noreferrer">ImgClean Local</a>
+          <a href="https://jinkimshcn.github.io/qr-local/?utm_source=pdf-local&utm_medium=sister_cta&utm_campaign=guide" target="_blank" rel="noopener noreferrer">QR Local</a>
+          <a href="https://jinkimshcn.github.io/kbeauty-local/?utm_source=pdf-local&utm_medium=sister_cta&utm_campaign=guide" target="_blank" rel="noopener noreferrer">K-Beauty Local</a>
+          <a href="https://jinkim6.gumroad.com/?utm_source=pdf-local&utm_medium=footer_cta&utm_campaign=store_home&utm_content=en" target="_blank" rel="noopener noreferrer">Gumroad</a>
+        </nav>
+      </div>
     </footer>
   </body>
 </html>

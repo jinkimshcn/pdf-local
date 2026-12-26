@@ -20,7 +20,7 @@ Runtime library notices are on `/pdf-local/third-party-licenses/` when hosted on
 
 ## Privacy
 
-Processing uses `pdf-lib` and `pdfjs-dist` in the browser. There is no backend, no external API, and no upload.
+Processing uses `pdf-lib` and `pdfjs-dist` in the browser. There is no backend, no external API, and no upload. The static CSP uses `connect-src 'none'`, and the app sets no cookies or trackers.
 
 ## Local development
 

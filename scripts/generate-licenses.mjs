@@ -2,6 +2,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BASE_PATH, SITE } from '../src/guides-data.js';
+import { CSP_CONTENT, OG_IMAGE, gumroadUrl, sisterUrl, SISTER_TOOLS } from '../src/site-security.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -187,6 +188,8 @@ function renderPage(libraries) {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta http-equiv="Content-Security-Policy" content="${CSP_CONTENT}" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <title>Third-Party Open-Source Licenses · PDF Local</title>
     <meta name="description" content="Runtime open-source libraries bundled in PDF Local, with exact versions, copyright notices, and full license texts" />
     <meta name="robots" content="index,follow" />
@@ -199,9 +202,13 @@ function renderPage(libraries) {
     <meta property="og:url" content="${canonical}" />
     <meta property="og:title" content="Third-Party Open-Source Licenses · PDF Local" />
     <meta property="og:description" content="Runtime open-source libraries bundled in PDF Local, with exact versions, copyright notices, and full license texts" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="${OG_IMAGE}" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Third-Party Open-Source Licenses · PDF Local" />
     <meta name="twitter:description" content="Runtime open-source libraries bundled in PDF Local, with exact versions, copyright notices, and full license texts" />
+    <meta name="twitter:image" content="${OG_IMAGE}" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/src/styles.css" />
     <noscript>
@@ -226,7 +233,7 @@ function renderPage(libraries) {
         </div>
       </div>
     </header>
-    <main class="wrap" id="licenses-main">
+    <main class="wrap" id="licenses-main" tabindex="-1">
       <article class="landing">
         <p class="landing-kicker"><span data-i18n-ko>오픈소스 고지</span><span data-i18n-en>Open-source notices</span></p>
         <h1><span data-i18n-ko>서드파티 오픈소스 라이선스</span><span data-i18n-en>Third-Party Open-Source Licenses</span></h1>
@@ -250,43 +257,14 @@ function renderPage(libraries) {
       <div class="wrap">
         <span data-i18n-ko>PDF Local은 브라우저 전용 유틸리티입니다. 업로드, 계정, 외부 API가 없습니다</span>
         <span data-i18n-en>PDF Local is a browser-only utility. No uploads, accounts, or external APIs</span>
-        · <a href="${BASE_PATH}third-party-licenses/" id="licenses-self"><span data-i18n-ko>서드파티 라이선스</span><span data-i18n-en>Third-Party Licenses</span></a>
-        · <a href="https://jinkimshcn.github.io/sheetfix-local/" target="_blank" rel="noopener noreferrer">SheetFix Local</a>
-        · <a href="https://jinkimshcn.github.io/devclean-local/" target="_blank" rel="noopener noreferrer">DevClean Local</a>
-        · <a href="https://jinkimshcn.github.io/imgclean-local/" target="_blank" rel="noopener noreferrer">ImgClean Local</a>
-        · <a href="https://jinkimshcn.github.io/qr-local/" target="_blank" rel="noopener noreferrer">QR Local</a>
-        · <a href="https://jinkim6.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad</a>
+        <nav class="footer-nav" aria-label="Sister tools and store">
+          <a href="${BASE_PATH}third-party-licenses/" id="licenses-self"><span data-i18n-ko>서드파티 라이선스</span><span data-i18n-en>Third-Party Licenses</span></a>
+          ${SISTER_TOOLS.map((tool) => `<a href="${sisterUrl(tool.href, 'licenses')}" target="_blank" rel="noopener noreferrer">${tool.name}</a>`).join('\n          ')}
+          <a id="licenses-gumroad" href="${gumroadUrl({ medium: 'footer_cta', campaign: 'store_home', content: 'kr' })}" target="_blank" rel="noopener noreferrer">Gumroad</a>
+        </nav>
       </div>
     </footer>
-    <script type="module">
-      const base = import.meta.env.BASE_URL;
-      const params = new URLSearchParams(window.location.search);
-      const query = params.get('lang');
-      let stored = null;
-      try { stored = window.localStorage.getItem('pdf-local-lang'); } catch (error) { stored = null; }
-      let lang = query === 'en' || query === 'ko' ? query : stored === 'en' || stored === 'ko' ? stored : (navigator.language || '').toLowerCase().startsWith('ko') ? 'ko' : 'en';
-      function apply(next) {
-        lang = next;
-        document.documentElement.lang = lang;
-        document.body.setAttribute('data-lang', lang);
-        document.title = lang === 'ko' ? '서드파티 오픈소스 라이선스 · PDF Local' : 'Third-Party Open-Source Licenses · PDF Local';
-        const button = document.getElementById('licenses-lang');
-        button.textContent = lang === 'ko' ? 'EN' : '한국어';
-        button.setAttribute('aria-label', lang === 'ko' ? 'Switch to English' : '한국어로 전환');
-        const home = base + '?lang=' + lang;
-        document.getElementById('licenses-home').setAttribute('href', home);
-        document.getElementById('licenses-back').setAttribute('href', home);
-        document.getElementById('licenses-self').setAttribute('href', base + 'third-party-licenses/?lang=' + lang);
-        try { window.localStorage.setItem('pdf-local-lang', lang); } catch (error) {}
-        const url = new URL(window.location.href);
-        url.searchParams.set('lang', lang);
-        window.history.replaceState({}, '', url.pathname + url.search);
-      }
-      document.getElementById('licenses-lang').addEventListener('click', function () {
-        apply(lang === 'ko' ? 'en' : 'ko');
-      });
-      apply(lang);
-    </script>
+    <script type="module" src="/src/licenses-page.js"></script>
   </body>
 </html>
 `;

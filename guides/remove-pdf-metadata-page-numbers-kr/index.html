@@ -3,6 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <title>PDF 메타데이터 삭제와 쪽번호 · PDF Local</title>
     <meta name="description" content="PDF의 Title, Author, Subject, Creator, Producer, Keywords, 날짜를 확인하고 지운 뒤 1 / N 또는 Page 1 쪽번호를 넣을 수 있습니다" />
     <meta name="robots" content="index,follow" />
@@ -16,9 +18,13 @@
     <meta property="og:title" content="PDF 메타데이터 삭제와 쪽번호" />
     <meta property="og:description" content="PDF의 Title, Author, Subject, Creator, Producer, Keywords, 날짜를 확인하고 지운 뒤 1 / N 또는 Page 1 쪽번호를 넣을 수 있습니다" />
     <meta property="og:locale" content="ko_KR" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="https://jinkimshcn.github.io/pdf-local/og-card.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="PDF 메타데이터 삭제와 쪽번호" />
     <meta name="twitter:description" content="PDF의 Title, Author, Subject, Creator, Producer, Keywords, 날짜를 확인하고 지운 뒤 1 / N 또는 Page 1 쪽번호를 넣을 수 있습니다" />
+    <meta name="twitter:image" content="https://jinkimshcn.github.io/pdf-local/og-card.png" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/src/styles.css" />
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"ko","url":"https://jinkimshcn.github.io/pdf-local/guides/remove-pdf-metadata-page-numbers-kr/","mainEntity":[{"@type":"Question","name":"어떤 메타데이터 필드가 지워지나요","acceptedAnswer":{"@type":"Answer","text":"Title, Author, Subject, Creator, Producer, Keywords, CreationDate, ModificationDate와, 있으면 XMP 메타데이터 스트림입니다"}},{"@type":"Question","name":"메타데이터를 지우지 않고 쪽번호만 넣을 수 있나요","acceptedAnswer":{"@type":"Answer","text":"가능합니다. 번호만 필요하면 삭제를 끄고, 개인정보 정리가 필요하면 삭제를 켜 두면 됩니다"}},{"@type":"Question","name":"정리할 때 PDF가 업로드되나요","acceptedAnswer":{"@type":"Answer","text":"아니요. 확인, 삭제, 쪽번호 모두 탭 안의 pdf-lib로 실행됩니다"}}]}</script>
@@ -38,7 +44,7 @@
         </div>
       </div>
     </header>
-    <main class="wrap" id="guide-main">
+    <main class="wrap" id="guide-main" tabindex="-1">
       <article class="landing">
         <p class="landing-kicker">PDF 작업 가이드</p>
         <h1>로컬에서 PDF 메타데이터를 지우고 쪽번호 넣기</h1>
@@ -112,7 +118,17 @@
       </article>
     </main>
     <footer class="footer">
-      <div class="wrap">PDF Local은 브라우저 전용 유틸리티입니다. 업로드, 계정, 외부 API가 없습니다 · <a href="../../third-party-licenses/?lang=ko">서드파티 라이선스</a> · <a href="https://jinkimshcn.github.io/sheetfix-local/" target="_blank" rel="noopener noreferrer">SheetFix Local</a> · <a href="https://jinkimshcn.github.io/devclean-local/" target="_blank" rel="noopener noreferrer">DevClean Local</a> · <a href="https://jinkimshcn.github.io/imgclean-local/" target="_blank" rel="noopener noreferrer">ImgClean Local</a> · <a href="https://jinkimshcn.github.io/qr-local/" target="_blank" rel="noopener noreferrer">QR Local</a> · <a href="https://jinkim6.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad</a></div>
+      <div class="wrap">PDF Local은 브라우저 전용 유틸리티입니다. 업로드, 계정, 외부 API가 없습니다
+        <nav class="footer-nav" aria-label="자매 도구와 스토어">
+          <a href="../../third-party-licenses/?lang=ko">서드파티 라이선스</a>
+          <a href="https://jinkimshcn.github.io/sheetfix-local/?utm_source=pdf-local&utm_medium=sister_cta&utm_campaign=guide" target="_blank" rel="noopener noreferrer">SheetFix Local</a>
+          <a href="https://jinkimshcn.github.io/devclean-local/?utm_source=pdf-local&utm_medium=sister_cta&utm_campaign=guide" target="_blank" rel="noopener noreferrer">DevClean Local</a>
+          <a href="https://jinkimshcn.github.io/imgclean-local/?utm_source=pdf-local&utm_medium=sister_cta&utm_campaign=guide" target="_blank" rel="noopener noreferrer">ImgClean Local</a>
+          <a href="https://jinkimshcn.github.io/qr-local/?utm_source=pdf-local&utm_medium=sister_cta&utm_campaign=guide" target="_blank" rel="noopener noreferrer">QR Local</a>
+          <a href="https://jinkimshcn.github.io/kbeauty-local/?utm_source=pdf-local&utm_medium=sister_cta&utm_campaign=guide" target="_blank" rel="noopener noreferrer">K-Beauty Local</a>
+          <a href="https://jinkim6.gumroad.com/?utm_source=pdf-local&utm_medium=footer_cta&utm_campaign=store_home&utm_content=kr" target="_blank" rel="noopener noreferrer">Gumroad</a>
+        </nav>
+      </div>
     </footer>
   </body>
 </html>

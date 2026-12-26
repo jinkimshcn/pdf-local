@@ -43,6 +43,40 @@ function setMeta(name, content, attr = 'name') {
   if (node) node.setAttribute('content', content);
 }
 
+function gumroadHref(medium, campaign) {
+  const params = new URLSearchParams({
+    utm_source: 'pdf-local',
+    utm_medium: medium,
+    utm_campaign: campaign,
+    utm_content: state.lang === 'en' ? 'en' : 'kr'
+  });
+  return `https://jinkim6.gumroad.com/?${params.toString()}`;
+}
+
+function updateOutboundLinks() {
+  document.querySelectorAll('a[data-gumroad="footer"]').forEach((node) => {
+    node.setAttribute('href', gumroadHref('footer_cta', 'store_home'));
+  });
+  document.querySelectorAll('a[data-gumroad="result"]').forEach((node) => {
+    node.setAttribute('href', gumroadHref('result_cta', node.getAttribute('data-campaign') || 'store_home'));
+  });
+}
+
+function announce(kind, message) {
+  const polite = $('live-polite');
+  const alert = $('live-alert');
+  if (!polite || !alert) return;
+  polite.textContent = '';
+  alert.textContent = '';
+  if (!message) return;
+  if (kind === 'error') alert.textContent = message;
+  else polite.textContent = message;
+}
+
+function prefersReducedMotion() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
 function applyI18n() {
   const dict = STRINGS[state.lang];
   document.documentElement.lang = dict.htmlLang;
@@ -50,6 +84,7 @@ function applyI18n() {
   setMeta('description', dict.description);
   setMeta('og:title', dict.title, 'property');
   setMeta('og:description', dict.description, 'property');
+  updateOutboundLinks();
 
   document.querySelectorAll('[data-i18n]').forEach((node) => {
     const key = node.getAttribute('data-i18n');
@@ -101,18 +136,26 @@ function setTab(tab) {
 
 function jumpToTool(tab) {
   setTab(tab);
-  $('tool').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  $('tool').scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+  $('tool').focus({ preventScroll: true });
 }
 
 function showStatus(prefix, kind, message) {
   const error = $(`${prefix}-error`);
   const ok = $(`${prefix}-ok`);
+  const next = $(`${prefix}-next`);
   error.classList.add('hidden');
   ok.classList.add('hidden');
-  if (!message) return;
+  if (next) next.classList.add('hidden');
+  if (!message) {
+    announce(kind, '');
+    return;
+  }
   const node = kind === 'ok' ? ok : error;
   node.textContent = message;
   node.classList.remove('hidden');
+  announce(kind === 'ok' ? 'ok' : 'error', message);
+  if (next && kind === 'ok' && message === t('done')) next.classList.remove('hidden');
 }
 
 function downloadBlob(blob, filename) {

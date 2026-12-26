@@ -3,6 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <title>오프라인 PDF 페이지 삭제·재정렬 · PDF Local</title>
     <meta name="description" content="필요 없는 PDF 페이지를 지우고 나머지를 오프라인에서 재정렬합니다. 미리보기 후 위치를 옮기고 업로드 없이 새 PDF를 저장합니다" />
     <meta name="robots" content="index,follow" />
@@ -16,9 +18,13 @@
     <meta property="og:title" content="오프라인 PDF 페이지 삭제·재정렬" />
     <meta property="og:description" content="필요 없는 PDF 페이지를 지우고 나머지를 오프라인에서 재정렬합니다. 미리보기 후 위치를 옮기고 업로드 없이 새 PDF를 저장합니다" />
     <meta property="og:locale" content="ko_KR" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="https://jinkimshcn.github.io/pdf-local/og-card.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="오프라인 PDF 페이지 삭제·재정렬" />
     <meta name="twitter:description" content="필요 없는 PDF 페이지를 지우고 나머지를 오프라인에서 재정렬합니다. 미리보기 후 위치를 옮기고 업로드 없이 새 PDF를 저장합니다" />
+    <meta name="twitter:image" content="https://jinkimshcn.github.io/pdf-local/og-card.png" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/src/styles.css" />
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"ko","url":"https://jinkimshcn.github.io/pdf-local/guides/delete-reorder-pdf-pages-local-kr/","mainEntity":[{"@type":"Question","name":"Acrobat 없이 페이지를 삭제할 수 있나요","acceptedAnswer":{"@type":"Answer","text":"가능합니다. 뺄 페이지를 고른 뒤 그 페이지가 빠진 새 PDF를 받으면 됩니다"}},{"@type":"Question","name":"재정렬이 오프라인에서도 되나요","acceptedAnswer":{"@type":"Answer","text":"됩니다. 앱 자원이 로드된 뒤에는 페이지 이동과 저장이 탭 안에서 끝납니다"}},{"@type":"Question","name":"페이지를 지우면 파일 크기가 줄어드나요","acceptedAnswer":{"@type":"Answer","text":"대체로 그렇습니다. 쓰지 않는 페이지 객체가 새 PDF에 들어가지 않기 때문입니다"}}]}</script>
@@ -38,7 +44,7 @@
         </div>
       </div>
     </header>
-    <main class="wrap" id="guide-main">
+    <main class="wrap" id="guide-main" tabindex="-1">
       <article class="landing">
         <p class="landing-kicker">PDF 작업 가이드</p>
         <h1>오프라인에서 PDF 페이지를 삭제하고 재정렬하기</h1>
@@ -112,7 +118,17 @@
       </article>
     </main>
     <footer class="footer">
-      <div class="wrap">PDF Local은 브라우저 전용 유틸리티입니다. 업로드, 계정, 외부 API가 없습니다 · <a href="../../third-party-licenses/?lang=ko">서드파티 라이선스</a> · <a href="https://jinkimshcn.github.io/sheetfix-local/" target="_blank" rel="noopener noreferrer">SheetFix Local</a> · <a href="https://jinkimshcn.github.io/devclean-local/" target="_blank" rel="noopener noreferrer">DevClean Local</a> · <a href="https://jinkimshcn.github.io/imgclean-local/" target="_blank" rel="noopener noreferrer">ImgClean Local</a> · <a href="https://jinkimshcn.github.io/qr-local/" target="_blank" rel="noopener noreferrer">QR Local</a> · <a href="https://jinkim6.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad</a></div>
+      <div class="wrap">PDF Local은 브라우저 전용 유틸리티입니다. 업로드, 계정, 외부 API가 없습니다
+        <nav class="footer-nav" aria-label="자매 도구와 스토어">
+          <a href="../../third-party-licenses/?lang=ko">서드파티 라이선스</a>
+          <a href="https://jinkimshcn.github.io/sheetfix-local/?utm_source=pdf-local&utm_medium=sister_cta&utm_campaign=guide" target="_blank" rel="noopener noreferrer">SheetFix Local</a>
+          <a href="https://jinkimshcn.github.io/devclean-local/?utm_source=pdf-local&utm_medium=sister_cta&utm_campaign=guide" target="_blank" rel="noopener noreferrer">DevClean Local</a>
+          <a href="https://jinkimshcn.github.io/imgclean-local/?utm_source=pdf-local&utm_medium=sister_cta&utm_campaign=guide" target="_blank" rel="noopener noreferrer">ImgClean Local</a>
+          <a href="https://jinkimshcn.github.io/qr-local/?utm_source=pdf-local&utm_medium=sister_cta&utm_campaign=guide" target="_blank" rel="noopener noreferrer">QR Local</a>
+          <a href="https://jinkimshcn.github.io/kbeauty-local/?utm_source=pdf-local&utm_medium=sister_cta&utm_campaign=guide" target="_blank" rel="noopener noreferrer">K-Beauty Local</a>
+          <a href="https://jinkim6.gumroad.com/?utm_source=pdf-local&utm_medium=footer_cta&utm_campaign=store_home&utm_content=kr" target="_blank" rel="noopener noreferrer">Gumroad</a>
+        </nav>
+      </div>
     </footer>
   </body>
 </html>
