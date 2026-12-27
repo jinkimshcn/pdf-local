@@ -1,6 +1,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { GUIDES, SITE } from '../src/guides-data.js';
 import {
   STARTER_FOOTER_EN,
@@ -82,5 +84,56 @@ describe('Track 2 CRO starter CTAs and crawlable home links', () => {
       assert.ok(file, `No local file mapping for ${loc}`);
       assert.equal(existsSync(file), true, `Dead sitemap path: ${loc}`);
     }
+  });
+
+  it('keeps KR and EN site indexes free of mixed-language guide titles', () => {
+    const koBlock = html.match(/<nav class="site-index" id="site-index-ko"[\s\S]*?<\/nav>/);
+    const enBlock = html.match(/<nav class="site-index hidden" id="site-index-en"[\s\S]*?<\/nav>/);
+    assert.ok(koBlock, 'Missing #site-index-ko');
+    assert.ok(enBlock, 'Missing #site-index-en');
+    const koTitles = [...koBlock[0].matchAll(/<a href="\.\/guides\/[^"]+">([^<]+)<\/a>/g)].map((match) => match[1]);
+    const enTitles = [...enBlock[0].matchAll(/<a href="\.\/guides\/[^"]+">([^<]+)<\/a>/g)].map((match) => match[1]);
+    assert.equal(koTitles.length, 6);
+    assert.equal(enTitles.length, 6);
+    assert.equal(koBlock[0].includes('서드파티 라이선스'), true);
+    assert.equal(enBlock[0].includes('Third-party licenses'), true);
+    const englishTitles = GUIDES.filter((guide) => guide.lang === 'en').map((guide) => guide.title);
+    const koreanTitles = GUIDES.filter((guide) => guide.lang === 'ko').map((guide) => guide.title);
+    for (const title of koTitles) {
+      assert.equal(/[가-힣]/.test(title), true, `KR site index guide title is not Korean: ${title}`);
+      assert.equal(englishTitles.includes(title), false, `KR site index has an English guide title: ${title}`);
+    }
+    for (const title of enTitles) {
+      assert.equal(/[가-힣]/.test(title), false, `EN site index has a Korean guide title: ${title}`);
+      assert.equal(koreanTitles.includes(title), false, `EN site index has a Korean guide title: ${title}`);
+    }
+    for (const guide of GUIDES) {
+      const block = guide.lang === 'ko' ? koBlock[0] : enBlock[0];
+      assert.equal(block.includes(`href="./guides/${guide.slug}/"`), true, `${guide.slug} missing from its language index`);
+      assert.equal(block.includes(`>${guide.title}<`), true, `${guide.slug} title missing from its language index`);
+    }
+  });
+
+  it('keeps store-home Gumroad URLs out of guides, licenses, generators, and runtime JS', () => {
+    const root = fileURLToPath(new URL('..', import.meta.url));
+    const files = [
+      'index.html',
+      'third-party-licenses/index.html',
+      'src/site-security.js',
+      'src/licenses-page.js',
+      'src/main.js',
+      'src/starter-links.js',
+      'scripts/generate-guides.mjs',
+      'scripts/generate-licenses.mjs',
+      ...GUIDES.map((guide) => `guides/${guide.slug}/index.html`)
+    ];
+    for (const relative of files) {
+      const source = readFileSync(join(root, relative), 'utf8');
+      assert.equal(source.includes('https://jinkim6.gumroad.com/?'), false, `${relative} still has a store-home link`);
+      assert.equal(source.includes('utm_campaign=store_home'), false, `${relative} still has store_home campaign`);
+    }
+    const licensesJs = readFileSync(join(root, 'src/licenses-page.js'), 'utf8');
+    assert.equal(licensesJs.includes('freelanceStarterUrl'), true);
+    assert.equal(licensesJs.includes('jinkim6.gumroad.com/?'), false);
   });
 });

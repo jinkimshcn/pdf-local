@@ -172,10 +172,10 @@ function renderGuide(guide) {
     </main>
     <footer class="footer">
       <div class="wrap">${isKo ? 'PDF Local은 브라우저 전용 유틸리티입니다. 업로드, 계정, 외부 API가 없습니다' : 'PDF Local is a browser-only utility. No uploads, accounts, or external APIs'}
-        <nav class="footer-nav" aria-label="${isKo ? '자매 도구와 스토어' : 'Sister tools and store'}">
+        <nav class="footer-nav" aria-label="${isKo ? '자매 도구와 무료 스타터' : 'Sister tools and free starter'}">
           <a href="../../third-party-licenses/?lang=${guide.lang}">${isKo ? '서드파티 라이선스' : 'Third-Party Licenses'}</a>
           ${SISTER_TOOLS.map((tool) => `<a href="${sisterUrl(tool.href, 'guide')}" target="_blank" rel="noopener noreferrer">${tool.name}</a>`).join('\n          ')}
-          <a href="${gumroadUrl({ medium: 'footer_cta', campaign: 'store_home', content: isKo ? 'kr' : 'en' })}" target="_blank" rel="noopener noreferrer">Gumroad</a>
+          <a href="${gumroadUrl({ medium: 'footer_cta', content: isKo ? 'kr' : 'en' })}" target="_blank" rel="noopener noreferrer">${isKo ? '$0+ 프리랜서 스타터' : '$0+ freelance starter'}</a>
         </nav>
       </div>
     </footer>

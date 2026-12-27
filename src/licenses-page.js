@@ -1,3 +1,5 @@
+import { freelanceStarterUrl } from './starter-links.js';
+
 const base = import.meta.env.BASE_URL;
 const params = new URLSearchParams(window.location.search);
 const query = params.get('lang');
@@ -17,13 +19,7 @@ let lang =
         : 'en';
 
 function gumroadHref(nextLang) {
-  const search = new URLSearchParams({
-    utm_source: 'pdf-local',
-    utm_medium: 'footer_cta',
-    utm_campaign: 'store_home',
-    utm_content: nextLang === 'en' ? 'en' : 'kr'
-  });
-  return `https://jinkim6.gumroad.com/?${search.toString()}`;
+  return freelanceStarterUrl(nextLang, 'footer_cta');
 }
 
 function apply(next) {

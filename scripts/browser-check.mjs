@@ -3,6 +3,7 @@ import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { GUIDES } from '../src/guides-data.js';
 import {
   STARTER_FOOTER_EN,
   STARTER_FOOTER_KR,
@@ -56,6 +57,31 @@ async function collectHomeHrefs(page) {
 function localUrlForSitemapLoc(loc) {
   assert(loc.startsWith(`${SITE}`), `Unexpected sitemap loc: ${loc}`);
   return `${ORIGIN}/pdf-local${loc.slice(SITE.length)}`;
+}
+
+async function assertNoStoreHome(page, label) {
+  const storeHome = await page.locator('a[href^="https://jinkim6.gumroad.com/?"], a[href="https://jinkim6.gumroad.com"], a[href="https://jinkim6.gumroad.com/"]').count();
+  assert(storeHome === 0, `${label} still has store-home links`);
+}
+
+async function assertSiteIndexLanguage(page, lang) {
+  const visibleId = lang === 'en' ? '#site-index-en' : '#site-index-ko';
+  const hiddenId = lang === 'en' ? '#site-index-ko' : '#site-index-en';
+  assert(await page.locator(visibleId).isVisible(), `${visibleId} should be visible in ${lang}`);
+  assert(!(await page.locator(hiddenId).isVisible()), `${hiddenId} should be hidden in ${lang}`);
+  const titles = await page.locator(`${visibleId} a[href^="./guides/"]`).allInnerTexts();
+  assert(titles.length === 6, `${visibleId} should list 6 guides, found ${titles.length}`);
+  const englishTitles = GUIDES.filter((guide) => guide.lang === 'en').map((guide) => guide.title);
+  const koreanTitles = GUIDES.filter((guide) => guide.lang === 'ko').map((guide) => guide.title);
+  if (lang === 'en') {
+    assert(titles.every((title) => !/[가-힣]/.test(title)), `EN site index mixed Korean titles: ${titles.join(' | ')}`);
+    assert(titles.every((title) => !koreanTitles.includes(title)), `EN site index mixed Korean titles: ${titles.join(' | ')}`);
+    assert((await page.locator(`${visibleId} a[href="./third-party-licenses/"]`).innerText()).includes('Third-party licenses'), 'EN licenses label missing');
+  } else {
+    assert(titles.every((title) => /[가-힣]/.test(title)), `KR site index mixed English titles: ${titles.join(' | ')}`);
+    assert(titles.every((title) => !englishTitles.includes(title)), `KR site index mixed English titles: ${titles.join(' | ')}`);
+    assert((await page.locator(`${visibleId} a[href="./third-party-licenses/"]`).innerText()).includes('서드파티 라이선스'), 'KR licenses label missing');
+  }
 }
 
 async function assertStarterState(page, lang) {
@@ -113,12 +139,15 @@ async function main() {
   assert(krHome.ok() && krHome.status() === 200, `KR default home HTTP ${krHome && krHome.status()}`);
   assert((await krPage.locator('#privacy-badge').innerText()).includes('100% 로컬'), 'KR default privacy badge missing');
   await assertStarterState(krPage, 'ko');
+  await assertSiteIndexLanguage(krPage, 'ko');
   const krCls = await measureCls(krPage);
   assert(krCls < 0.05, `KR desktop CLS too high: ${krCls}`);
   await krPage.click('#lang-toggle');
   await assertStarterState(krPage, 'en');
+  await assertSiteIndexLanguage(krPage, 'en');
   await krPage.click('#lang-toggle');
   await assertStarterState(krPage, 'ko');
+  await assertSiteIndexLanguage(krPage, 'ko');
   await krContext.close();
 
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
@@ -142,6 +171,7 @@ async function main() {
   assert(await page.locator('#live-polite[aria-live="polite"]').count(), 'Polite live region missing');
   assert(await page.locator('#live-alert[role="alert"]').count(), 'Alert live region missing');
   await assertStarterState(page, 'en');
+  await assertSiteIndexLanguage(page, 'en');
   assert(await page.locator('a[href*="kbeauty-local"]').count(), 'K-Beauty sister link missing');
   assert(await page.locator('a[href*="sheetfix-local"]').count(), 'SheetFix sister link missing');
   assert(await page.locator('a[href*="devclean-local"]').count(), 'DevClean sister link missing');
@@ -217,6 +247,7 @@ async function main() {
   await page.locator('#seo-guides-ko summary').click();
   assert((await page.locator('#seo-guides-ko a[href^="./guides/"]').count()) === 6, 'Korean SEO guides index should list 6 pages');
   await assertStarterState(page, 'ko');
+  await assertSiteIndexLanguage(page, 'ko');
 
   const sitemapXml = await (await page.request.get(`${BASE}/sitemap.xml`)).text();
   const sitemapLocs = [...sitemapXml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
@@ -238,6 +269,15 @@ async function main() {
     assert(response.ok(), `Sitemap URL did not resolve locally: ${local} (${response.status()})`);
   }
 
+  for (const item of GUIDES) {
+    const guidePage = await page.goto(`${BASE}/guides/${item.slug}/`, { waitUntil: 'networkidle' });
+    assert(guidePage.ok(), `${item.slug} should load`);
+    await assertNoStoreHome(page, item.slug);
+    const expected = item.lang === 'en' ? STARTER_FOOTER_EN : STARTER_FOOTER_KR;
+    const href = await page.locator('footer a[href*="jinkim6.gumroad.com"]').getAttribute('href');
+    assert(href === expected, `${item.slug} starter href mismatch: ${href}`);
+  }
+
   const guide = await page.goto(`${BASE}/guides/merge-pdf-without-uploading/`, { waitUntil: 'networkidle' });
   assert(guide.ok(), 'English merge guide should load');
   assert((await page.locator('h1').innerText()).includes('Merge PDF'), 'Merge guide heading missing');
@@ -246,6 +286,8 @@ async function main() {
   const licensesSlash = await page.goto(`${BASE}/third-party-licenses/?lang=en`, { waitUntil: 'networkidle' });
   assert(licensesSlash.ok(), 'Third-party licenses page with trailing slash should load');
   assert((await page.locator('h1').innerText()).includes('Third-Party Open-Source Licenses'), 'English licenses heading missing');
+  await assertNoStoreHome(page, 'licenses-en');
+  assert((await page.locator('#licenses-gumroad').getAttribute('href')) === STARTER_FOOTER_EN, 'Licenses EN runtime href mismatch');
   assert((await page.locator('[data-library="pdf-lib"]').count()) === 1, 'pdf-lib license card missing');
   assert((await page.locator('[data-library="pdfjs-dist"]').count()) === 1, 'pdfjs-dist license card missing');
   assert((await page.locator('.license-block pre').first().innerText()).includes('Permission is hereby granted'), 'Full MIT license text missing');
@@ -253,8 +295,12 @@ async function main() {
   const licensesBare = await page.goto(`${BASE}/third-party-licenses?lang=ko`, { waitUntil: 'networkidle' });
   assert(licensesBare.ok(), 'Third-party licenses path without trailing slash should load');
   assert((await page.locator('h1').innerText()).includes('서드파티 오픈소스 라이선스'), 'Korean licenses heading missing');
+  await assertNoStoreHome(page, 'licenses-ko');
+  assert((await page.locator('#licenses-gumroad').getAttribute('href')) === STARTER_FOOTER_KR, 'Licenses KR runtime href mismatch');
   await page.click('#licenses-lang');
   assert((await page.locator('h1').innerText()).includes('Third-Party Open-Source Licenses'), 'Licenses language switch failed');
+  await assertNoStoreHome(page, 'licenses-toggle-en');
+  assert((await page.locator('#licenses-gumroad').getAttribute('href')) === STARTER_FOOTER_EN, 'Licenses toggle should keep EN starter href');
 
   await page.goto(`${BASE}/guides/merge-pdf-without-uploading/`, { waitUntil: 'networkidle' });
   await page.click('a.jump-btn');
@@ -276,15 +322,19 @@ async function main() {
   const mobileKr = await mobile.goto(`${BASE}/`, { waitUntil: 'networkidle' });
   assert(mobileKr.ok() && mobileKr.status() === 200, `Mobile KR home HTTP ${mobileKr && mobileKr.status()}`);
   await assertStarterState(mobile, 'ko');
+  await assertSiteIndexLanguage(mobile, 'ko');
   const mobileKrCls = await measureCls(mobile);
   assert(mobileKrCls < 0.05, `Mobile KR CLS too high: ${mobileKrCls}`);
   const mobileEn = await mobile.goto(`${BASE}/?lang=en&tab=merge`, { waitUntil: 'networkidle' });
   assert(mobileEn.ok() && mobileEn.status() === 200, `Mobile EN home HTTP ${mobileEn && mobileEn.status()}`);
   await assertStarterState(mobile, 'en');
+  await assertSiteIndexLanguage(mobile, 'en');
   await mobile.click('#lang-toggle');
   await assertStarterState(mobile, 'ko');
+  await assertSiteIndexLanguage(mobile, 'ko');
   await mobile.click('#lang-toggle');
   await assertStarterState(mobile, 'en');
+  await assertSiteIndexLanguage(mobile, 'en');
   assert(await mobile.locator('#privacy-hero').isVisible(), 'Mobile privacy hero missing');
   assert(await mobile.locator('#tab-clean').isVisible(), 'Mobile tabs missing');
   const overflow = await mobile.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
