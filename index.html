@@ -3,6 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <title>PDF Local · 업로드 없는 PDF 병합, 분할, 회전, 이미지 PDF 변환, 메타데이터 삭제 | Merge, split, rotate, images to PDF, strip metadata without uploading</title>
     <meta name="description" content="브라우저에서만 처리하는 PDF 도구. 병합, 페이지 추출, 회전·재정렬, 이미지 PDF 변환, 메타데이터 삭제와 쪽번호. PDF가 서버로 전송되지 않습니다. Browser-only PDF merge, split, rotate, images to PDF, metadata wipe, and page numbers. PDFs never leave your device." />
     <meta name="keywords" content="PDF merge, split PDF, extract PDF pages, rotate PDF, images to PDF, JPG to PDF, remove PDF metadata, page numbers, PDF 병합, PDF 분할, PDF 회전, 이미지 PDF, 메타데이터 삭제" />
@@ -19,9 +21,14 @@
     <meta property="og:description" content="100% Local — Your PDFs Never Leave Your Device. Merge, split, rotate, convert images, strip metadata, and stamp page numbers in the browser." />
     <meta property="og:locale" content="ko_KR" />
     <meta property="og:locale:alternate" content="en_US" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="https://jinkimshcn.github.io/pdf-local/og-card.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="PDF Local — 100% local PDF tools. PDFs never leave your device." />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="PDF Local · Merge, split, rotate, images to PDF, strip metadata locally" />
     <meta name="twitter:description" content="100% Local — Your PDFs Never Leave Your Device. No upload, no account, unlimited local use." />
+    <meta name="twitter:image" content="https://jinkimshcn.github.io/pdf-local/og-card.png" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/src/styles.css" />
     <noscript>
@@ -143,6 +150,8 @@
   </head>
   <body>
     <a class="skip" href="#tool" data-i18n="skip">본문으로 건너뛰기</a>
+    <div id="live-polite" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+    <div id="live-alert" class="visually-hidden" role="alert" aria-atomic="true"></div>
     <header class="topbar">
       <div class="wrap topbar-inner">
         <div class="brand-block">
@@ -164,7 +173,8 @@
         <p class="hero-meta" data-i18n="unlimited">무제한 로컬 사용 · 계정 없음 · 업로드 없음</p>
       </section>
 
-      <section id="tool">
+      <section id="tool" tabindex="-1">
+        <nav aria-label="PDF tools" data-i18n-aria="tabsAria">
         <div class="tabs" role="tablist">
           <button class="tab" id="tab-merge" role="tab" type="button" data-tab="merge" aria-selected="true" data-i18n="tabMerge">PDF 병합</button>
           <button class="tab" id="tab-split" role="tab" type="button" data-tab="split" aria-selected="false" data-i18n="tabSplit">분할·페이지 추출</button>
@@ -172,6 +182,7 @@
           <button class="tab" id="tab-img2pdf" role="tab" type="button" data-tab="img2pdf" aria-selected="false" data-i18n="tabImg2pdf">이미지 → PDF</button>
           <button class="tab" id="tab-clean" role="tab" type="button" data-tab="clean" aria-selected="false" data-i18n="tabClean">메타데이터 삭제·쪽번호</button>
         </div>
+        </nav>
 
         <section class="panel active" id="panel-merge" role="tabpanel">
           <h2 data-i18n="tabMerge">PDF 병합</h2>
@@ -191,6 +202,14 @@
           </div>
           <p class="error hidden" id="merge-error"></p>
           <p class="ok hidden" id="merge-ok"></p>
+          <aside class="next-step hidden" id="merge-next">
+            <p class="next-step-kicker" data-i18n="nextStepKicker">다음 로컬 도구</p>
+            <p data-i18n="nextStepMerge">정산·문서 표를 먼저 정리하려면 SheetFix Local을 이어서 쓸 수 있습니다</p>
+            <div class="row">
+              <a class="btn" href="https://jinkimshcn.github.io/sheetfix-local/?utm_source=pdf-local&amp;utm_medium=sister_cta&amp;utm_campaign=merge" target="_blank" rel="noopener noreferrer" data-i18n="nextStepSheetFix">SheetFix Local 열기</a>
+              <a class="btn" href="https://jinkim6.gumroad.com/?utm_source=pdf-local&amp;utm_medium=result_cta&amp;utm_campaign=merge_free&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="result" data-campaign="merge_free" data-i18n="nextStepStore">무료 스타터 보기</a>
+            </div>
+          </aside>
         </section>
 
         <section class="panel" id="panel-split" role="tabpanel">
@@ -217,6 +236,14 @@
           </div>
           <p class="error hidden" id="split-error"></p>
           <p class="ok hidden" id="split-ok"></p>
+          <aside class="next-step hidden" id="split-next">
+            <p class="next-step-kicker" data-i18n="nextStepKicker">다음 로컬 도구</p>
+            <p data-i18n="nextStepSplit">추출한 페이지의 표·정산 데이터가 필요하면 SheetFix Local에서 이어서 정리할 수 있습니다</p>
+            <div class="row">
+              <a class="btn" href="https://jinkimshcn.github.io/sheetfix-local/?utm_source=pdf-local&amp;utm_medium=sister_cta&amp;utm_campaign=split" target="_blank" rel="noopener noreferrer" data-i18n="nextStepSheetFix">SheetFix Local 열기</a>
+              <a class="btn" href="https://jinkim6.gumroad.com/?utm_source=pdf-local&amp;utm_medium=result_cta&amp;utm_campaign=split_free&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="result" data-campaign="split_free" data-i18n="nextStepStore">무료 스타터 보기</a>
+            </div>
+          </aside>
         </section>
 
         <section class="panel" id="panel-organize" role="tabpanel">
@@ -241,6 +268,14 @@
           </div>
           <p class="error hidden" id="organize-error"></p>
           <p class="ok hidden" id="organize-ok"></p>
+          <aside class="next-step hidden" id="organize-next">
+            <p class="next-step-kicker" data-i18n="nextStepKicker">다음 로컬 도구</p>
+            <p data-i18n="nextStepOrganize">정리한 문서의 표 데이터가 있으면 SheetFix Local에서 이어서 다듬을 수 있습니다</p>
+            <div class="row">
+              <a class="btn" href="https://jinkimshcn.github.io/sheetfix-local/?utm_source=pdf-local&amp;utm_medium=sister_cta&amp;utm_campaign=organize" target="_blank" rel="noopener noreferrer" data-i18n="nextStepSheetFix">SheetFix Local 열기</a>
+              <a class="btn" href="https://jinkim6.gumroad.com/?utm_source=pdf-local&amp;utm_medium=result_cta&amp;utm_campaign=organize_free&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="result" data-campaign="organize_free" data-i18n="nextStepStore">무료 스타터 보기</a>
+            </div>
+          </aside>
         </section>
 
         <section class="panel" id="panel-img2pdf" role="tabpanel">
@@ -275,6 +310,14 @@
           </div>
           <p class="error hidden" id="img-error"></p>
           <p class="ok hidden" id="img-ok"></p>
+          <aside class="next-step hidden" id="img-next">
+            <p class="next-step-kicker" data-i18n="nextStepKicker">다음 로컬 도구</p>
+            <p data-i18n="nextStepImg">사진을 PDF로 묶기 전에 자르거나 용량을 줄이려면 ImgClean Local을 쓸 수 있습니다</p>
+            <div class="row">
+              <a class="btn" href="https://jinkimshcn.github.io/imgclean-local/?utm_source=pdf-local&amp;utm_medium=sister_cta&amp;utm_campaign=img2pdf" target="_blank" rel="noopener noreferrer" data-i18n="nextStepImgClean">ImgClean Local 열기</a>
+              <a class="btn" href="https://jinkim6.gumroad.com/?utm_source=pdf-local&amp;utm_medium=result_cta&amp;utm_campaign=img2pdf_free&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="result" data-campaign="img2pdf_free" data-i18n="nextStepStore">무료 스타터 보기</a>
+            </div>
+          </aside>
         </section>
 
         <section class="panel" id="panel-clean" role="tabpanel">
@@ -325,6 +368,14 @@
           </div>
           <p class="error hidden" id="clean-error"></p>
           <p class="ok hidden" id="clean-ok"></p>
+          <aside class="next-step hidden" id="clean-next">
+            <p class="next-step-kicker" data-i18n="nextStepKicker">다음 로컬 도구</p>
+            <p data-i18n="nextStepClean">정리한 PDF와 함께 쓰는 정산 시트가 있으면 SheetFix Local에서 이어서 맞출 수 있습니다</p>
+            <div class="row">
+              <a class="btn" href="https://jinkimshcn.github.io/sheetfix-local/?utm_source=pdf-local&amp;utm_medium=sister_cta&amp;utm_campaign=clean" target="_blank" rel="noopener noreferrer" data-i18n="nextStepSheetFix">SheetFix Local 열기</a>
+              <a class="btn" href="https://jinkim6.gumroad.com/?utm_source=pdf-local&amp;utm_medium=result_cta&amp;utm_campaign=clean_free&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="result" data-campaign="clean_free" data-i18n="nextStepStore">무료 스타터 보기</a>
+            </div>
+          </aside>
         </section>
       </section>
 
@@ -515,12 +566,15 @@
     <footer class="footer">
       <div class="wrap">
         <span data-i18n="footerNote">PDF Local은 브라우저 전용 유틸리티입니다. 업로드, 계정, 외부 API가 없습니다</span>
-        · <a href="./third-party-licenses/" data-i18n="footerLicenses">서드파티 라이선스</a>
-        · <a href="https://jinkimshcn.github.io/sheetfix-local/" target="_blank" rel="noopener noreferrer" data-i18n="footerSheetFix">자매 도구 SheetFix Local</a>
-        · <a href="https://jinkimshcn.github.io/devclean-local/" target="_blank" rel="noopener noreferrer" data-i18n="footerDevClean">자매 도구 DevClean Local</a>
-        · <a href="https://jinkimshcn.github.io/imgclean-local/" target="_blank" rel="noopener noreferrer" data-i18n="footerImgClean">자매 도구 ImgClean Local</a>
-        · <a href="https://jinkimshcn.github.io/qr-local/" target="_blank" rel="noopener noreferrer" data-i18n="footerQr">자매 도구 QR Local</a>
-        · <a href="https://jinkim6.gumroad.com" target="_blank" rel="noopener noreferrer" data-i18n="footerGumroad">Gumroad</a>
+        <nav class="footer-nav" aria-label="Sister tools and store" data-i18n-aria="footerNavAria">
+          <a href="./third-party-licenses/" data-i18n="footerLicenses">서드파티 라이선스</a>
+          <a href="https://jinkimshcn.github.io/sheetfix-local/?utm_source=pdf-local&amp;utm_medium=sister_cta&amp;utm_campaign=footer" target="_blank" rel="noopener noreferrer" data-i18n="footerSheetFix">자매 도구 SheetFix Local</a>
+          <a href="https://jinkimshcn.github.io/devclean-local/?utm_source=pdf-local&amp;utm_medium=sister_cta&amp;utm_campaign=footer" target="_blank" rel="noopener noreferrer" data-i18n="footerDevClean">자매 도구 DevClean Local</a>
+          <a href="https://jinkimshcn.github.io/imgclean-local/?utm_source=pdf-local&amp;utm_medium=sister_cta&amp;utm_campaign=footer" target="_blank" rel="noopener noreferrer" data-i18n="footerImgClean">자매 도구 ImgClean Local</a>
+          <a href="https://jinkimshcn.github.io/qr-local/?utm_source=pdf-local&amp;utm_medium=sister_cta&amp;utm_campaign=footer" target="_blank" rel="noopener noreferrer" data-i18n="footerQr">자매 도구 QR Local</a>
+          <a href="https://jinkimshcn.github.io/kbeauty-local/?utm_source=pdf-local&amp;utm_medium=sister_cta&amp;utm_campaign=footer" target="_blank" rel="noopener noreferrer" data-i18n="footerKBeauty">자매 도구 K-Beauty Local</a>
+          <a id="footer-gumroad" href="https://jinkim6.gumroad.com/?utm_source=pdf-local&amp;utm_medium=footer_cta&amp;utm_campaign=store_home&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="footer" data-i18n="footerGumroad">Gumroad</a>
+        </nav>
       </div>
     </footer>
     <script type="module" src="/src/main.js"></script>

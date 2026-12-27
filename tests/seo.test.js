@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { GUIDES, SITE } from '../src/guides-data.js';
 import { STRINGS } from '../src/i18n.js';
 
@@ -59,7 +59,8 @@ describe('SEO markup, sitemap, and bilingual homepage', () => {
       'https://jinkimshcn.github.io/devclean-local/',
       'https://jinkimshcn.github.io/imgclean-local/',
       'https://jinkimshcn.github.io/qr-local/',
-      'https://jinkim6.gumroad.com',
+      'https://jinkimshcn.github.io/kbeauty-local/',
+      'https://jinkim6.gumroad.com/?utm_source=pdf-local&amp;utm_medium=footer_cta&amp;utm_campaign=store_home',
       './third-party-licenses/',
       '서드파티 라이선스'
     ];
@@ -72,6 +73,27 @@ describe('SEO markup, sitemap, and bilingual homepage', () => {
     assert.match(html, /\?tab=merge&lang=en|\.\/guides\/merge-pdf-without-uploading\//);
     assert.equal(STRINGS.en.privacyBadge, '100% Local — Your PDFs Never Leave Your Device');
     assert.equal(/fonts\.googleapis|googletagmanager|google-analytics/i.test(html), false);
+  });
+
+  it('ships P1 CSP, referrer, social image, landmarks, and result CTAs', () => {
+    assert.match(html, /http-equiv="Content-Security-Policy"/);
+    assert.match(html, /connect-src 'none'/);
+    assert.match(html, /worker-src 'self' blob:/);
+    assert.match(html, /<meta name="referrer" content="strict-origin-when-cross-origin" \/>/);
+    assert.match(html, /<meta property="og:image" content="https:\/\/jinkimshcn\.github\.io\/pdf-local\/og-card\.png" \/>/);
+    assert.match(html, /<meta name="twitter:image" content="https:\/\/jinkimshcn\.github\.io\/pdf-local\/og-card\.png" \/>/);
+    assert.match(html, /<section id="tool" tabindex="-1">/);
+    assert.match(html, /<nav aria-label="PDF tools"/);
+    assert.match(html, /aria-live="polite"/);
+    assert.match(html, /role="alert"/);
+    assert.match(html, /id="merge-next"/);
+    assert.match(html, /utm_medium=result_cta/);
+    assert.match(html, /utm_medium=sister_cta/);
+    const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
+    assert.match(css, /prefers-reduced-motion:\s*reduce/);
+    assert.match(css, /:focus-visible/);
+    assert.match(css, /min-height:\s*44px/);
+    assert.equal(existsSync(new URL('../public/og-card.png', import.meta.url)), true, 'Missing local og-card.png');
   });
 
   it('keeps headings and labels free of trailing periods', () => {

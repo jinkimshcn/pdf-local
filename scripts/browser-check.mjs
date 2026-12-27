@@ -59,6 +59,20 @@ async function main() {
   assert((await page.locator('h1').innerText()) === 'PDF Local', 'App title missing');
   assert(await page.locator('#guide-en').isVisible(), 'English guides should be visible');
   assert(!(await page.locator('#guide-ko').isVisible()), 'Korean guides should be hidden in English');
+  assert(await page.locator('meta[http-equiv="Content-Security-Policy"]').count(), 'CSP meta missing');
+  assert((await page.locator('#tool').getAttribute('tabindex')) === '-1', 'Skip target needs tabindex=-1');
+  assert(await page.locator('nav[aria-label]').count(), 'Nav landmark missing');
+  assert(await page.locator('#live-polite[aria-live="polite"]').count(), 'Polite live region missing');
+  assert(await page.locator('#live-alert[role="alert"]').count(), 'Alert live region missing');
+  assert((await page.locator('#footer-gumroad').getAttribute('href')).includes('utm_medium=footer_cta'), 'Footer Gumroad UTM missing');
+  assert(await page.locator('a[href*="kbeauty-local"]').count(), 'K-Beauty sister link missing');
+  const cookies = await page.context().cookies();
+  assert(cookies.length === 0, `Cookies present: ${cookies.map((cookie) => cookie.name).join(',')}`);
+  const cls = await page.evaluate(() => {
+    const entries = performance.getEntriesByType('layout-shift');
+    return entries.reduce((sum, entry) => sum + (entry.hadRecentInput ? 0 : entry.value), 0);
+  });
+  assert(cls < 0.05, `Desktop CLS too high: ${cls}`);
 
   await page.click('#merge-sample');
   await page.waitForSelector('#merge-list .file-row');
@@ -67,6 +81,9 @@ async function main() {
   await page.click('#merge-run');
   const download = await downloadPromise;
   assert(download.suggestedFilename() === 'pdf-local-merged.pdf', 'Merged download name mismatch');
+  await page.waitForSelector('#merge-next:not(.hidden)');
+  assert((await page.locator('#merge-next a[href*="sheetfix-local"]').count()) === 1, 'Merge result sister CTA missing');
+  assert((await page.locator('#merge-next a[href*="utm_medium=result_cta"]').count()) === 1, 'Merge result store CTA missing');
 
   await page.goto(`${BASE}/?lang=en&tab=split`, { waitUntil: 'networkidle' });
   assert(await page.locator('#panel-split').evaluate((node) => node.classList.contains('active')), 'Deep link tab=split failed');
@@ -98,6 +115,8 @@ async function main() {
   const imgDownload = page.waitForEvent('download');
   await page.click('#img-run');
   assert((await imgDownload).suggestedFilename() === 'pdf-local-images.pdf', 'Images-to-PDF download missing');
+  await page.waitForSelector('#img-next:not(.hidden)');
+  assert((await page.locator('#img-next a[href*="imgclean-local"]').count()) === 1, 'Images result sister CTA missing');
 
   await page.goto(`${BASE}/?lang=en&tab=clean`, { waitUntil: 'networkidle' });
   await page.setInputFiles('#clean-input', pdfB);
@@ -149,6 +168,12 @@ async function main() {
   await mobile.goto(`${BASE}/?lang=en&tab=merge`, { waitUntil: 'networkidle' });
   assert(await mobile.locator('#privacy-hero').isVisible(), 'Mobile privacy hero missing');
   assert(await mobile.locator('#tab-clean').isVisible(), 'Mobile tabs missing');
+  const overflow = await mobile.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  assert(overflow <= 0, `Mobile horizontal overflow: ${overflow}px`);
+  for (const selector of ['#tab-merge', '#tab-clean', '#merge-run', '#lang-toggle', '#merge-sample']) {
+    const box = await mobile.locator(selector).boundingBox();
+    assert(box && box.height >= 44 && box.width >= 44, `${selector} touch target too small: ${JSON.stringify(box)}`);
+  }
 
   await browser.close();
 

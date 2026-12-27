@@ -21,6 +21,11 @@ describe('third-party licenses page', () => {
 
     assert.match(html, new RegExp(`<link rel="canonical" href="${SITE}/third-party-licenses/" />`));
     assert.match(html, /Third-Party Open-Source Licenses/);
+    assert.match(html, /connect-src 'none'/);
+    assert.match(html, /kbeauty-local/);
+    assert.match(html, /utm_medium=footer_cta/);
+    assert.match(html, /id="licenses-main" tabindex="-1"/);
+    assert.match(html, /src="\/src\/licenses-page.js"/);
     assert.match(html, /서드파티 오픈소스 라이선스/);
     assert.equal(/fonts\.googleapis|googletagmanager|google-analytics|posthog|gtag\(/i.test(html), false);
     assert.equal(/<script[^>]+src="https?:/i.test(html), false);
