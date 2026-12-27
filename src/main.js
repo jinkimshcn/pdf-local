@@ -1,4 +1,5 @@
 import { STRINGS, TABS, detectInitialLang, detectInitialTab } from './i18n.js';
+import { freelanceStarterUrl } from './starter-links.js';
 import { parsePageRanges } from './lib/range.js';
 import {
   cleanPdf,
@@ -29,7 +30,8 @@ const state = {
   split: { name: '', bytes: null, pageCount: 0, selected: new Set(), thumbs: [] },
   organize: { name: '', bytes: null, pages: [], thumbs: [] },
   images: [],
-  clean: { name: '', bytes: null, metadata: null }
+  clean: { name: '', bytes: null, metadata: null },
+  lastStatus: null
 };
 
 const $ = (id) => document.getElementById(id);
@@ -43,22 +45,12 @@ function setMeta(name, content, attr = 'name') {
   if (node) node.setAttribute('content', content);
 }
 
-function gumroadHref(medium, campaign) {
-  const params = new URLSearchParams({
-    utm_source: 'pdf-local',
-    utm_medium: medium,
-    utm_campaign: campaign,
-    utm_content: state.lang === 'en' ? 'en' : 'kr'
-  });
-  return `https://jinkim6.gumroad.com/?${params.toString()}`;
-}
-
 function updateOutboundLinks() {
   document.querySelectorAll('a[data-gumroad="footer"]').forEach((node) => {
-    node.setAttribute('href', gumroadHref('footer_cta', 'store_home'));
+    node.setAttribute('href', freelanceStarterUrl(state.lang, 'footer_cta'));
   });
   document.querySelectorAll('a[data-gumroad="result"]').forEach((node) => {
-    node.setAttribute('href', gumroadHref('result_cta', node.getAttribute('data-campaign') || 'store_home'));
+    node.setAttribute('href', freelanceStarterUrl(state.lang, 'result_cta'));
   });
 }
 
@@ -109,12 +101,19 @@ function applyI18n() {
   $('faq-en').classList.toggle('hidden', ko);
   $('seo-guides-ko').classList.toggle('hidden', !ko);
   $('seo-guides-en').classList.toggle('hidden', ko);
+  $('workflow-ko').classList.toggle('hidden', !ko);
+  $('workflow-en').classList.toggle('hidden', ko);
+  $('local-why-ko').classList.toggle('hidden', !ko);
+  $('local-why-en').classList.toggle('hidden', ko);
+  $('site-index-ko').classList.toggle('hidden', !ko);
+  $('site-index-en').classList.toggle('hidden', ko);
 
   renderMergeList();
   renderSplitPages();
   renderOrganizePages();
   renderImageList();
   renderMetadata();
+  refreshStatusCopy();
 }
 
 function persistUrl() {
@@ -140,22 +139,49 @@ function jumpToTool(tab) {
   $('tool').focus({ preventScroll: true });
 }
 
+function statusKeyFromMessage(message) {
+  if (!message) return '';
+  for (const dict of Object.values(STRINGS)) {
+    for (const [key, value] of Object.entries(dict)) {
+      if (value === message) return key;
+    }
+  }
+  return '';
+}
+
 function showStatus(prefix, kind, message) {
   const error = $(`${prefix}-error`);
   const ok = $(`${prefix}-ok`);
   const next = $(`${prefix}-next`);
+  const starter = $('result-starter');
   error.classList.add('hidden');
   ok.classList.add('hidden');
   if (next) next.classList.add('hidden');
+  if (starter && kind !== 'ok') starter.classList.add('hidden');
   if (!message) {
     announce(kind, '');
+    if (state.lastStatus && state.lastStatus.prefix === prefix) state.lastStatus = null;
     return;
   }
   const node = kind === 'ok' ? ok : error;
   node.textContent = message;
   node.classList.remove('hidden');
   announce(kind === 'ok' ? 'ok' : 'error', message);
-  if (next && kind === 'ok' && message === t('done')) next.classList.remove('hidden');
+  state.lastStatus = { prefix, kind, key: statusKeyFromMessage(message) };
+  if (kind === 'ok' && message === t('done')) {
+    if (next) next.classList.remove('hidden');
+    if (starter) starter.classList.remove('hidden');
+  }
+}
+
+function refreshStatusCopy() {
+  const last = state.lastStatus;
+  if (!last || !last.key) return;
+  const node = $(`${last.prefix}-${last.kind === 'ok' ? 'ok' : 'error'}`);
+  if (!node || node.classList.contains('hidden')) return;
+  const message = t(last.key);
+  node.textContent = message;
+  announce(last.kind === 'ok' ? 'ok' : 'error', message);
 }
 
 function downloadBlob(blob, filename) {

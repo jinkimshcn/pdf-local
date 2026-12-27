@@ -198,7 +198,7 @@ function writeSitemap() {
     .map(
       (item) => `  <url>
     <loc>${item.loc}</loc>
-    <lastmod>2026-12-26</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>${item.priority}</priority>
   </url>`

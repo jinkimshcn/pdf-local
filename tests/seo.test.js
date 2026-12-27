@@ -3,6 +3,10 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { GUIDES, SITE } from '../src/guides-data.js';
 import { STRINGS } from '../src/i18n.js';
+import {
+  STARTER_FOOTER_KR,
+  STARTER_RESULT_KR
+} from '../src/starter-links.js';
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const sitemap = readFileSync(new URL('../public/sitemap.xml', import.meta.url), 'utf8');
@@ -22,6 +26,8 @@ describe('SEO markup, sitemap, and bilingual homepage', () => {
     assert.match(html, /100% Local — Your PDFs Never Leave Your Device/);
     assert.match(robots, /Sitemap: https:\/\/jinkimshcn\.github\.io\/pdf-local\/sitemap\.xml/);
     assert.equal((sitemap.match(/<loc>/g) || []).length, 14);
+    assert.equal((sitemap.match(/<lastmod>2026-12-27<\/lastmod>/g) || []).length, 14);
+    assert.match(robots, /Allow: \//);
     assert.match(sitemap, new RegExp(`<loc>${SITE}/</loc>`));
     assert.match(sitemap, new RegExp(`<loc>${SITE}/third-party-licenses/</loc>`));
     for (const guide of GUIDES) {
@@ -60,9 +66,13 @@ describe('SEO markup, sitemap, and bilingual homepage', () => {
       'https://jinkimshcn.github.io/imgclean-local/',
       'https://jinkimshcn.github.io/qr-local/',
       'https://jinkimshcn.github.io/kbeauty-local/',
-      'https://jinkim6.gumroad.com/?utm_source=pdf-local&amp;utm_medium=footer_cta&amp;utm_campaign=store_home',
+      STARTER_FOOTER_KR.replaceAll('&', '&amp;'),
+      STARTER_RESULT_KR.replaceAll('&', '&amp;'),
       './third-party-licenses/',
-      '서드파티 라이선스'
+      '서드파티 라이선스',
+      '계약서와 청구서 PDF를 기기 안에서 정리하는 방법',
+      'Why 100% browser-local PDF processing matters',
+      'Offline PDF workflows for contracts and invoices'
     ];
     for (const text of required) {
       assert.ok(html.includes(text), `Missing crawlable text: ${text}`);
@@ -89,6 +99,9 @@ describe('SEO markup, sitemap, and bilingual homepage', () => {
     assert.match(html, /id="merge-next"/);
     assert.match(html, /utm_medium=result_cta/);
     assert.match(html, /utm_medium=sister_cta/);
+    assert.match(html, /utm_campaign=freelance_starter_free/);
+    assert.equal(html.includes('https://jinkim6.gumroad.com/?'), false);
+    assert.equal((html.match(/https:\/\/jinkim6\.gumroad\.com\/l\//g) || []).length, 2);
     const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
     assert.match(css, /prefers-reduced-motion:\s*reduce/);
     assert.match(css, /:focus-visible/);

@@ -1,14 +1,83 @@
 import { chromium } from 'playwright';
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import {
+  STARTER_FOOTER_EN,
+  STARTER_FOOTER_KR,
+  STARTER_RESULT_EN,
+  STARTER_RESULT_KR
+} from '../src/starter-links.js';
 
 const ORIGIN = process.env.PDF_LOCAL_ORIGIN || 'http://127.0.0.1:4173';
 const BASE = process.env.PDF_LOCAL_URL || `${ORIGIN}/pdf-local`;
+const SITE = 'https://jinkimshcn.github.io/pdf-local';
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
+}
+
+async function measureCls(page) {
+  return page.evaluate(() => new Promise((resolve) => {
+    let value = 0;
+    const observer = new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) {
+        if (!entry.hadRecentInput) value += entry.value;
+      }
+    });
+    observer.observe({ type: 'layout-shift', buffered: true });
+    setTimeout(() => {
+      observer.disconnect();
+      resolve(value);
+    }, 800);
+  }));
+}
+
+function attachGuards(page, bucket) {
+  page.on('request', (request) => {
+    const url = request.url();
+    if (!url.startsWith(ORIGIN) && !url.startsWith('data:') && !url.startsWith('blob:')) {
+      bucket.externalRequests.push(url);
+    }
+  });
+  page.on('console', (message) => {
+    if (message.type() === 'error') bucket.consoleErrors.push(message.text());
+  });
+  page.on('pageerror', (error) => {
+    bucket.consoleErrors.push(error.message);
+  });
+}
+
+async function collectHomeHrefs(page) {
+  return page.$$eval('a[href]', (nodes) => nodes.map((node) => node.getAttribute('href')));
+}
+
+function localUrlForSitemapLoc(loc) {
+  assert(loc.startsWith(`${SITE}`), `Unexpected sitemap loc: ${loc}`);
+  return `${ORIGIN}/pdf-local${loc.slice(SITE.length)}`;
+}
+
+async function assertStarterState(page, lang) {
+  const resultHref = await page.locator('#result-gumroad').getAttribute('href');
+  const footerHref = await page.locator('#footer-gumroad').getAttribute('href');
+  const resultCopy = await page.locator('#result-gumroad').innerText();
+  const footerCopy = await page.locator('#footer-gumroad').innerText();
+  const storeHome = await page.locator('a[href^="https://jinkim6.gumroad.com/?"], a[href="https://jinkim6.gumroad.com"], a[href="https://jinkim6.gumroad.com/"]').count();
+  const gumroadCount = await page.locator('a[href*="jinkim6.gumroad.com"]').count();
+  assert(storeHome === 0, `${lang} still has store-home links`);
+  assert(gumroadCount === 2, `${lang} expected 2 Gumroad links, found ${gumroadCount}`);
+  if (lang === 'en') {
+    assert(resultHref === STARTER_RESULT_EN, `EN result CTA mismatch: ${resultHref}`);
+    assert(footerHref === STARTER_FOOTER_EN, `EN footer CTA mismatch: ${footerHref}`);
+    assert(resultCopy.includes('$0+ freelance invoice starter'), `EN result copy mismatch: ${resultCopy}`);
+    assert(footerCopy.includes('$0+ freelance starter'), `EN footer copy mismatch: ${footerCopy}`);
+  } else {
+    assert(resultHref === STARTER_RESULT_KR, `KR result CTA mismatch: ${resultHref}`);
+    assert(footerHref === STARTER_FOOTER_KR, `KR footer CTA mismatch: ${footerHref}`);
+    assert(resultCopy.includes('$0+ 프리랜서 청구·경비 스타터'), `KR result copy mismatch: ${resultCopy}`);
+    assert(footerCopy.includes('$0+ 프리랜서 스타터'), `KR footer copy mismatch: ${footerCopy}`);
+  }
 }
 
 async function writeSamplePdf(path, labels) {
@@ -36,43 +105,54 @@ async function main() {
     args: ['--no-sandbox', '--disable-gpu']
   });
 
-  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
-  const externalRequests = [];
-  const consoleErrors = [];
-  page.on('request', (request) => {
-    const url = request.url();
-    if (!url.startsWith(ORIGIN) && !url.startsWith('data:') && !url.startsWith('blob:')) {
-      externalRequests.push(url);
-    }
-  });
-  page.on('console', (message) => {
-    if (message.type() === 'error') consoleErrors.push(message.text());
-  });
-  page.on('pageerror', (error) => {
-    consoleErrors.push(error.message);
-  });
+  const desktopGuards = { externalRequests: [], consoleErrors: [] };
+  const krContext = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const krPage = await krContext.newPage();
+  attachGuards(krPage, desktopGuards);
+  const krHome = await krPage.goto(`${BASE}/`, { waitUntil: 'networkidle' });
+  assert(krHome.ok() && krHome.status() === 200, `KR default home HTTP ${krHome && krHome.status()}`);
+  assert((await krPage.locator('#privacy-badge').innerText()).includes('100% 로컬'), 'KR default privacy badge missing');
+  await assertStarterState(krPage, 'ko');
+  const krCls = await measureCls(krPage);
+  assert(krCls < 0.05, `KR desktop CLS too high: ${krCls}`);
+  await krPage.click('#lang-toggle');
+  await assertStarterState(krPage, 'en');
+  await krPage.click('#lang-toggle');
+  await assertStarterState(krPage, 'ko');
+  await krContext.close();
 
-  await page.goto(`${BASE}/?lang=en&tab=merge`, { waitUntil: 'networkidle' });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  const externalRequests = desktopGuards.externalRequests;
+  const consoleErrors = desktopGuards.consoleErrors;
+  attachGuards(page, desktopGuards);
+
+  const enHome = await page.goto(`${BASE}/?lang=en&tab=merge`, { waitUntil: 'networkidle' });
+  assert(enHome.ok() && enHome.status() === 200, `EN home HTTP ${enHome && enHome.status()}`);
   const badge = await page.locator('#privacy-badge').innerText();
   assert(badge.includes('100% Local'), `English privacy badge missing: ${badge}`);
   assert((await page.locator('#privacy-hero').innerText()).includes('Your PDFs Never Leave Your Device'), 'Hero privacy line missing');
   assert((await page.locator('h1').innerText()) === 'PDF Local', 'App title missing');
   assert(await page.locator('#guide-en').isVisible(), 'English guides should be visible');
   assert(!(await page.locator('#guide-ko').isVisible()), 'Korean guides should be hidden in English');
+  assert(await page.locator('#workflow-en').isVisible(), 'English workflow section should be visible');
+  assert(await page.locator('#local-why-en').isVisible(), 'English local-why section should be visible');
   assert(await page.locator('meta[http-equiv="Content-Security-Policy"]').count(), 'CSP meta missing');
   assert((await page.locator('#tool').getAttribute('tabindex')) === '-1', 'Skip target needs tabindex=-1');
   assert(await page.locator('nav[aria-label]').count(), 'Nav landmark missing');
   assert(await page.locator('#live-polite[aria-live="polite"]').count(), 'Polite live region missing');
   assert(await page.locator('#live-alert[role="alert"]').count(), 'Alert live region missing');
-  assert((await page.locator('#footer-gumroad').getAttribute('href')).includes('utm_medium=footer_cta'), 'Footer Gumroad UTM missing');
+  await assertStarterState(page, 'en');
   assert(await page.locator('a[href*="kbeauty-local"]').count(), 'K-Beauty sister link missing');
+  assert(await page.locator('a[href*="sheetfix-local"]').count(), 'SheetFix sister link missing');
+  assert(await page.locator('a[href*="devclean-local"]').count(), 'DevClean sister link missing');
+  assert(await page.locator('a[href*="imgclean-local"]').count(), 'ImgClean sister link missing');
+  assert(await page.locator('a[href*="qr-local"]').count(), 'QR sister link missing');
   const cookies = await page.context().cookies();
   assert(cookies.length === 0, `Cookies present: ${cookies.map((cookie) => cookie.name).join(',')}`);
-  const cls = await page.evaluate(() => {
-    const entries = performance.getEntriesByType('layout-shift');
-    return entries.reduce((sum, entry) => sum + (entry.hadRecentInput ? 0 : entry.value), 0);
-  });
+  const cls = await measureCls(page);
   assert(cls < 0.05, `Desktop CLS too high: ${cls}`);
+  console.log(`desktop EN CLS ${cls}`);
+  console.log(`desktop KR CLS ${krCls}`);
 
   await page.click('#merge-sample');
   await page.waitForSelector('#merge-list .file-row');
@@ -82,8 +162,9 @@ async function main() {
   const download = await downloadPromise;
   assert(download.suggestedFilename() === 'pdf-local-merged.pdf', 'Merged download name mismatch');
   await page.waitForSelector('#merge-next:not(.hidden)');
+  await page.waitForSelector('#result-starter:not(.hidden)');
   assert((await page.locator('#merge-next a[href*="sheetfix-local"]').count()) === 1, 'Merge result sister CTA missing');
-  assert((await page.locator('#merge-next a[href*="utm_medium=result_cta"]').count()) === 1, 'Merge result store CTA missing');
+  assert((await page.locator('#result-gumroad').getAttribute('href')) === STARTER_RESULT_EN, 'Merge result starter CTA missing');
 
   await page.goto(`${BASE}/?lang=en&tab=split`, { waitUntil: 'networkidle' });
   assert(await page.locator('#panel-split').evaluate((node) => node.classList.contains('active')), 'Deep link tab=split failed');
@@ -135,6 +216,27 @@ async function main() {
 
   await page.locator('#seo-guides-ko summary').click();
   assert((await page.locator('#seo-guides-ko a[href^="./guides/"]').count()) === 6, 'Korean SEO guides index should list 6 pages');
+  await assertStarterState(page, 'ko');
+
+  const sitemapXml = await (await page.request.get(`${BASE}/sitemap.xml`)).text();
+  const sitemapLocs = [...sitemapXml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+  assert(sitemapLocs.length === 14, `Sitemap should list 14 URLs, found ${sitemapLocs.length}`);
+  assert(sitemapXml.includes('<lastmod>2026-12-27</lastmod>'), 'Sitemap lastmod should be 2026-12-27');
+  const robotsTxt = await (await page.request.get(`${BASE}/robots.txt`)).text();
+  assert(robotsTxt.includes('Allow: /'), 'robots.txt should allow /');
+  assert(robotsTxt.includes('Sitemap: https://jinkimshcn.github.io/pdf-local/sitemap.xml'), 'robots.txt sitemap pointer missing');
+  await page.goto(`${BASE}/?lang=ko`, { waitUntil: 'networkidle' });
+  const homeHrefs = await collectHomeHrefs(page);
+  for (const loc of sitemapLocs) {
+    const path = loc.slice(SITE.length) || '/';
+    const relative = path === '/' ? './' : `.${path}`;
+    const absolute = `${SITE}${path === '/' ? '/' : path}`;
+    const linked = homeHrefs.some((href) => href === relative || href === path || href === absolute || href === `${BASE}${path === '/' ? '/' : path}`);
+    assert(linked, `Home page missing crawlable link for ${loc}`);
+    const local = localUrlForSitemapLoc(loc);
+    const response = await page.request.get(local);
+    assert(response.ok(), `Sitemap URL did not resolve locally: ${local} (${response.status()})`);
+  }
 
   const guide = await page.goto(`${BASE}/guides/merge-pdf-without-uploading/`, { waitUntil: 'networkidle' });
   assert(guide.ok(), 'English merge guide should load');
@@ -165,7 +267,24 @@ async function main() {
   mobile.on('console', (message) => {
     if (message.type() === 'error') mobileErrors.push(message.text());
   });
-  await mobile.goto(`${BASE}/?lang=en&tab=merge`, { waitUntil: 'networkidle' });
+  mobile.on('request', (request) => {
+    const url = request.url();
+    if (!url.startsWith(ORIGIN) && !url.startsWith('data:') && !url.startsWith('blob:')) {
+      externalRequests.push(url);
+    }
+  });
+  const mobileKr = await mobile.goto(`${BASE}/`, { waitUntil: 'networkidle' });
+  assert(mobileKr.ok() && mobileKr.status() === 200, `Mobile KR home HTTP ${mobileKr && mobileKr.status()}`);
+  await assertStarterState(mobile, 'ko');
+  const mobileKrCls = await measureCls(mobile);
+  assert(mobileKrCls < 0.05, `Mobile KR CLS too high: ${mobileKrCls}`);
+  const mobileEn = await mobile.goto(`${BASE}/?lang=en&tab=merge`, { waitUntil: 'networkidle' });
+  assert(mobileEn.ok() && mobileEn.status() === 200, `Mobile EN home HTTP ${mobileEn && mobileEn.status()}`);
+  await assertStarterState(mobile, 'en');
+  await mobile.click('#lang-toggle');
+  await assertStarterState(mobile, 'ko');
+  await mobile.click('#lang-toggle');
+  await assertStarterState(mobile, 'en');
   assert(await mobile.locator('#privacy-hero').isVisible(), 'Mobile privacy hero missing');
   assert(await mobile.locator('#tab-clean').isVisible(), 'Mobile tabs missing');
   const overflow = await mobile.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -174,6 +293,10 @@ async function main() {
     const box = await mobile.locator(selector).boundingBox();
     assert(box && box.height >= 44 && box.width >= 44, `${selector} touch target too small: ${JSON.stringify(box)}`);
   }
+  const mobileCls = await measureCls(mobile);
+  assert(mobileCls < 0.05, `Mobile EN CLS too high: ${mobileCls}`);
+  console.log(`mobile KR CLS ${mobileKrCls}`);
+  console.log(`mobile EN CLS ${mobileCls}`);
 
   await browser.close();
 
@@ -181,6 +304,12 @@ async function main() {
   if (mobileErrors.length) throw new Error(`Mobile console errors: ${mobileErrors.join(' | ')}`);
   if (externalRequests.length) throw new Error(`External requests: ${externalRequests.join(' | ')}`);
   console.log('browser check passed');
+  console.log(JSON.stringify({
+    desktopKrCls: krCls,
+    desktopEnCls: cls,
+    mobileKrCls,
+    mobileEnCls: mobileCls
+  }));
 }
 
 main().catch((error) => {
