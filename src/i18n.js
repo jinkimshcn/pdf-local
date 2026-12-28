@@ -85,6 +85,7 @@ export const STRINGS = {
     faqTitle: '자주 묻는 질문',
     jumpToTool: '위 도구에서 바로 하기',
     seoGuidesTitle: '가이드',
+    siteIndexTitle: 'PDF Local 페이지 목록',
     footerNote: 'PDF Local은 브라우저 전용 유틸리티입니다. 업로드, 계정, 외부 API가 없습니다',
     footerLicenses: '서드파티 라이선스',
     footerSheetFix: '자매 도구 SheetFix Local',
@@ -92,8 +93,8 @@ export const STRINGS = {
     footerImgClean: '자매 도구 ImgClean Local',
     footerQr: '자매 도구 QR Local',
     footerKBeauty: '자매 도구 K-Beauty Local',
-    footerGumroad: 'Gumroad',
-    footerNavAria: '자매 도구와 스토어',
+    footerGumroad: '$0+ 프리랜서 스타터',
+    footerNavAria: '자매 도구와 무료 스타터',
     tabsAria: 'PDF 도구',
     nextStepKicker: '다음 로컬 도구',
     nextStepMerge: '정산·문서 표를 먼저 정리하려면 SheetFix Local을 이어서 쓸 수 있습니다',
@@ -103,7 +104,9 @@ export const STRINGS = {
     nextStepClean: '정리한 PDF와 함께 쓰는 정산 시트가 있으면 SheetFix Local에서 이어서 맞출 수 있습니다',
     nextStepSheetFix: 'SheetFix Local 열기',
     nextStepImgClean: 'ImgClean Local 열기',
-    nextStepStore: '무료 스타터 보기',
+    nextStepStore: '$0+ 프리랜서 청구·경비 스타터',
+    resultStarterKicker: '문서 작업 다음 단계',
+    resultStarterLead: '청구서와 경비 기록을 이어서 정리하려면 $0+ 프리랜서 스타터를 받을 수 있습니다',
     skip: '본문으로 건너뛰기'
   },
   en: {
@@ -192,6 +195,7 @@ export const STRINGS = {
     faqTitle: 'FAQ',
     jumpToTool: 'Try this in the tool above',
     seoGuidesTitle: 'Guides',
+    siteIndexTitle: 'PDF Local pages',
     footerNote: 'PDF Local is a browser-only utility. No uploads, accounts, or external APIs',
     footerLicenses: 'Third-Party Licenses',
     footerSheetFix: 'Sister utility SheetFix Local',
@@ -199,8 +203,8 @@ export const STRINGS = {
     footerImgClean: 'Sister utility ImgClean Local',
     footerQr: 'Sister utility QR Local',
     footerKBeauty: 'Sister utility K-Beauty Local',
-    footerGumroad: 'Gumroad',
-    footerNavAria: 'Sister tools and store',
+    footerGumroad: '$0+ freelance starter',
+    footerNavAria: 'Sister tools and free starter',
     tabsAria: 'PDF tools',
     nextStepKicker: 'Next local tool',
     nextStepMerge: 'If you still need to clean settlement or document tables, continue in SheetFix Local',
@@ -210,7 +214,9 @@ export const STRINGS = {
     nextStepClean: 'If a settlement sheet belongs with the cleaned PDF, continue in SheetFix Local',
     nextStepSheetFix: 'Open SheetFix Local',
     nextStepImgClean: 'Open ImgClean Local',
-    nextStepStore: 'See free starters',
+    nextStepStore: '$0+ freelance invoice starter',
+    resultStarterKicker: 'Next step after the PDF',
+    resultStarterLead: 'Keep invoice and expense records going with the $0+ freelance starter',
     skip: 'Skip to content'
   }
 };
@@ -221,9 +227,13 @@ export function detectInitialLang() {
   const params = new URLSearchParams(window.location.search);
   const query = params.get('lang');
   if (query === 'en' || query === 'ko') return query;
-  const stored = window.localStorage.getItem('pdf-local-lang');
-  if (stored === 'en' || stored === 'ko') return stored;
-  return navigator.language && navigator.language.toLowerCase().startsWith('ko') ? 'ko' : 'en';
+  try {
+    const stored = window.localStorage.getItem('pdf-local-lang');
+    if (stored === 'en' || stored === 'ko') return stored;
+  } catch {
+    /* private mode */
+  }
+  return 'ko';
 }
 
 export function detectInitialTab() {

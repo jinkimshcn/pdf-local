@@ -435,9 +435,9 @@ select { height: 44px; }
 
 .below { padding: 36px 0 48px; }
 
-.guide, .faq { margin-top: 28px; }
+.guide, .faq, .editorial, .site-index { margin-top: 28px; }
 
-.guide article, .faq details {
+.guide article, .faq details, .editorial article {
   border: 1px solid var(--line);
   background: var(--bg-elev);
   border-radius: 10px;
@@ -445,7 +445,7 @@ select { height: 44px; }
   margin-top: 10px;
 }
 
-.guide h3, .faq summary, .panel h2, .guide h2, .faq h2 {
+.guide h3, .faq summary, .panel h2, .guide h2, .faq h2, .editorial h2, .editorial h3, .site-index h2 {
   margin: 0 0 8px;
   font-size: 16px;
 }
@@ -463,9 +463,29 @@ select { height: 44px; }
   align-items: center;
 }
 
-.guide-lead, .guide p, .faq p {
+.guide-lead, .guide p, .faq p, .editorial p {
   margin: 0;
   color: var(--muted);
+}
+
+.editorial > p { margin-bottom: 10px; }
+
+.editorial .guide-table-wrap { margin-top: 12px; }
+
+.guide-table.compare-table {
+  min-width: 0;
+}
+
+.guide-table.compare-table th,
+.guide-table.compare-table td {
+  word-break: break-word;
+}
+
+.site-index {
+  border: 1px solid var(--line);
+  background: var(--bg-elev);
+  border-radius: 10px;
+  padding: 14px 16px;
 }
 
 .guide article p + p { margin-top: 10px; }

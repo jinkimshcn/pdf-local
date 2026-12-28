@@ -257,10 +257,10 @@ function renderPage(libraries) {
       <div class="wrap">
         <span data-i18n-ko>PDF Local은 브라우저 전용 유틸리티입니다. 업로드, 계정, 외부 API가 없습니다</span>
         <span data-i18n-en>PDF Local is a browser-only utility. No uploads, accounts, or external APIs</span>
-        <nav class="footer-nav" aria-label="Sister tools and store">
+        <nav class="footer-nav" aria-label="Sister tools and free starter">
           <a href="${BASE_PATH}third-party-licenses/" id="licenses-self"><span data-i18n-ko>서드파티 라이선스</span><span data-i18n-en>Third-Party Licenses</span></a>
           ${SISTER_TOOLS.map((tool) => `<a href="${sisterUrl(tool.href, 'licenses')}" target="_blank" rel="noopener noreferrer">${tool.name}</a>`).join('\n          ')}
-          <a id="licenses-gumroad" href="${gumroadUrl({ medium: 'footer_cta', campaign: 'store_home', content: 'kr' })}" target="_blank" rel="noopener noreferrer">Gumroad</a>
+          <a id="licenses-gumroad" href="${gumroadUrl({ medium: 'footer_cta', content: 'kr' })}" target="_blank" rel="noopener noreferrer"><span data-i18n-ko>$0+ 프리랜서 스타터</span><span data-i18n-en>$0+ freelance starter</span></a>
         </nav>
       </div>
     </footer>

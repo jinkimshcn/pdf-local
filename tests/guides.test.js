@@ -54,7 +54,13 @@ describe('static SEO guide pages', () => {
       assert.match(html, /https:\/\/jinkimshcn\.github\.io\/imgclean-local\//);
       assert.match(html, /https:\/\/jinkimshcn\.github\.io\/qr-local\//);
       assert.match(html, /https:\/\/jinkimshcn\.github\.io\/kbeauty-local\//);
-      assert.match(html, /https:\/\/jinkim6\.gumroad\.com\/\?utm_source=pdf-local/);
+      const starterHref =
+        guide.lang === 'en'
+          ? 'https://jinkim6.gumroad.com/l/2027-free-freelance-invoice-expense-starter?utm_source=pdf-local&utm_medium=footer_cta&utm_campaign=freelance_starter_free&utm_content=en'
+          : 'https://jinkim6.gumroad.com/l/2027-kr-free-freelance-invoice-expense-starter?utm_source=pdf-local&utm_medium=footer_cta&utm_campaign=freelance_starter_free&utm_content=kr';
+      assert.equal(html.includes(starterHref), true, `${guide.slug} missing language-matched starter footer`);
+      assert.equal(html.includes('https://jinkim6.gumroad.com/?'), false, `${guide.slug} still has a store-home link`);
+      assert.equal(html.includes('utm_campaign=store_home'), false, `${guide.slug} still has store_home campaign`);
       assert.match(html, /connect-src 'none'/);
       assert.match(html, /og:image/);
       assert.match(html, /id="guide-main" tabindex="-1"/);

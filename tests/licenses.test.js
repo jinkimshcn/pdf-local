@@ -24,6 +24,15 @@ describe('third-party licenses page', () => {
     assert.match(html, /connect-src 'none'/);
     assert.match(html, /kbeauty-local/);
     assert.match(html, /utm_medium=footer_cta/);
+    assert.equal(
+      html.includes(
+        'https://jinkim6.gumroad.com/l/2027-kr-free-freelance-invoice-expense-starter?utm_source=pdf-local&utm_medium=footer_cta&utm_campaign=freelance_starter_free&utm_content=kr'
+      ),
+      true,
+      'Licenses page missing KR starter footer'
+    );
+    assert.equal(html.includes('https://jinkim6.gumroad.com/?'), false, 'Licenses page still has a store-home link');
+    assert.equal(html.includes('utm_campaign=store_home'), false, 'Licenses page still has store_home campaign');
     assert.match(html, /id="licenses-main" tabindex="-1"/);
     assert.match(html, /src="\/src\/licenses-page.js"/);
     assert.match(html, /서드파티 오픈소스 라이선스/);
