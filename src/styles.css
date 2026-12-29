@@ -869,11 +869,40 @@ html[lang="ko"] .file-btn {
   .panel .lead { min-height: 72px; }
   .empty-state { min-height: 65px; }
 
+  #tool > nav {
+    position: relative;
+  }
+
+  #tool > nav::after {
+    content: "";
+    position: absolute;
+    top: 22px;
+    right: 4px;
+    width: 9px;
+    height: 9px;
+    border-top: 2px solid var(--accent);
+    border-right: 2px solid var(--accent);
+    transform: rotate(45deg);
+    pointer-events: none;
+    opacity: 0.95;
+  }
+
+  #tool > nav.tabs-at-end::after {
+    opacity: 0;
+  }
+
   .tabs {
     flex-wrap: nowrap;
     overflow-x: auto;
     padding-bottom: 4px;
     -webkit-overflow-scrolling: touch;
+    mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 36px), transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 36px), transparent 100%);
+  }
+
+  #tool > nav.tabs-at-end .tabs {
+    mask-image: none;
+    -webkit-mask-image: none;
   }
 
   .tab {

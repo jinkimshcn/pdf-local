@@ -75,4 +75,12 @@ describe('first-screen UX and local example flow', () => {
     assert.equal(html.includes('hero-kicker'), false, 'Brand kicker under the header should stay removed');
     assert.match(css, /word-break:\s*keep-all/);
   });
+
+  it('demotes the tool action after a result and hints that mobile tabs scroll', () => {
+    assert.match(main, /setResultActionPrimary/);
+    assert.match(main, /btn-primary/);
+    assert.match(css, /mask-image:\s*linear-gradient\(to right/);
+    assert.match(css, /tabs-at-end/);
+    assert.equal(/radial-gradient|sunburst|conic-gradient/i.test(css), false);
+  });
 });

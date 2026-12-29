@@ -236,6 +236,8 @@ async function main() {
   await page.waitForSelector('#merge-result:not(.hidden)');
   assert((await page.locator('#merge-list .file-row').count()) === 2, 'Example should load two sample PDFs');
   assert((await page.locator('#merge-ok').innerText()).includes('Done'), 'Example should finish with a result status');
+  assert(((await page.locator('#merge-run').getAttribute('class')) || '').includes('btn-primary') === false, 'Merge action should become secondary after a result');
+  assert(((await page.locator('#merge-download').getAttribute('class')) || '').includes('btn-primary'), 'Download again should stay primary after a result');
   await assertNoHangul(page, 'EN merge example');
   await assertResultAndDownloadVisible(page, 'merge', { width: 1280, height: 800 });
 
@@ -402,6 +404,11 @@ async function main() {
   assert(headerBox && headerBox.height <= 96, `Mobile header should stay within two lines: ${JSON.stringify(headerBox)}`);
   const overflow = await mobile.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   assert(overflow <= 0, `Mobile horizontal overflow: ${overflow}px`);
+  const tabScroll = await mobile.locator('.tabs').evaluate((node) => node.scrollWidth - node.clientWidth);
+  assert(tabScroll > 8, `Mobile tabs should overflow horizontally: ${tabScroll}`);
+  const tabMask = await mobile.locator('.tabs').evaluate((node) => getComputedStyle(node).maskImage || getComputedStyle(node).webkitMaskImage);
+  assert(String(tabMask).includes('linear-gradient'), `Mobile tabs should fade at the right edge: ${tabMask}`);
+  assert((await mobile.locator('#tool > nav').evaluate((node) => getComputedStyle(node, '::after').opacity)) !== '0', 'Mobile tabs should show a scroll arrow');
   for (const selector of ['#tab-merge', '#tab-clean', '#merge-run', '#lang-toggle', '#try-example']) {
     const box = await mobile.locator(selector).boundingBox();
     assert(box && box.height >= 44 && box.width >= 44, `${selector} touch target too small: ${JSON.stringify(box)}`);
@@ -417,6 +424,8 @@ async function main() {
   await mobile.click('#try-example');
   assert((await mobileExample).suggestedFilename() === 'pdf-local-merged.pdf', 'Mobile example should download a merged PDF');
   await mobile.waitForSelector('#merge-result:not(.hidden)');
+  assert(((await mobile.locator('#merge-run').getAttribute('class')) || '').includes('btn-primary') === false, 'Mobile merge action should become secondary after a result');
+  assert(((await mobile.locator('#merge-download').getAttribute('class')) || '').includes('btn-primary'), 'Mobile download again should stay primary after a result');
   await assertNoHangul(mobile, 'Mobile EN merge example');
   await assertResultAndDownloadVisible(mobile, 'merge', { width: 390, height: 844 });
   const mobileExampleCls = await measureCls(mobile);

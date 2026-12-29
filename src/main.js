@@ -76,6 +76,14 @@ function syncStickyHeaderOffset() {
   document.documentElement.style.setProperty('--sticky-header-height', `${Math.ceil(header.getBoundingClientRect().height)}px`);
 }
 
+function syncTabScrollHint() {
+  const tabs = document.querySelector('.tabs');
+  const nav = tabs && tabs.closest('nav');
+  if (!tabs || !nav) return;
+  const atEnd = tabs.scrollWidth <= tabs.clientWidth + 2 || tabs.scrollLeft + tabs.clientWidth >= tabs.scrollWidth - 2;
+  nav.classList.toggle('tabs-at-end', atEnd);
+}
+
 function applyI18n() {
   const dict = STRINGS[state.lang];
   document.documentElement.lang = dict.htmlLang;
@@ -124,6 +132,7 @@ function applyI18n() {
   refreshResultCopy();
   syncActionState();
   syncStickyHeaderOffset();
+  syncTabScrollHint();
 }
 
 function persistUrl() {
@@ -141,6 +150,7 @@ function setTab(tab) {
     $(`panel-${name}`).classList.toggle('active', selected);
   });
   persistUrl();
+  syncTabScrollHint();
 }
 
 function jumpToTool(tab) {
@@ -165,9 +175,23 @@ function formatBytes(size) {
   return `${(size / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+const RESULT_ACTIONS = {
+  merge: 'merge-run',
+  split: 'split-extract',
+  organize: 'organize-run',
+  img: 'img-run',
+  clean: 'clean-run'
+};
+
+function setResultActionPrimary(prefix, isPrimary) {
+  const button = $(RESULT_ACTIONS[prefix]);
+  if (button) button.classList.toggle('btn-primary', isPrimary);
+}
+
 function hideResult(prefix) {
   const card = $(`${prefix}-result`);
   if (card) card.classList.add('hidden');
+  setResultActionPrimary(prefix, true);
   if (state.lastResult && state.lastResult.prefix === prefix) state.lastResult = null;
 }
 
@@ -178,6 +202,7 @@ function showResult(prefix, payload) {
   card.querySelector('[data-result-name]').textContent = payload.filename;
   card.querySelector('[data-result-meta]').textContent = `${payload.pageCount} ${pagesLabel} · ${formatBytes(payload.bytes.byteLength)}`;
   card.classList.remove('hidden');
+  setResultActionPrimary(prefix, false);
   state.lastResult = { prefix, ...payload };
   syncStickyHeaderOffset();
   card.scrollIntoView({
@@ -896,7 +921,13 @@ function init() {
   applyI18n();
   setTab(state.tab);
   syncStickyHeaderOffset();
-  window.addEventListener('resize', syncStickyHeaderOffset);
+  syncTabScrollHint();
+  window.addEventListener('resize', () => {
+    syncStickyHeaderOffset();
+    syncTabScrollHint();
+  });
+  const tabs = document.querySelector('.tabs');
+  if (tabs) tabs.addEventListener('scroll', syncTabScrollHint, { passive: true });
 }
 
 init();
