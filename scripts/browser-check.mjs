@@ -160,7 +160,8 @@ async function main() {
   const badge = await page.locator('#privacy-badge').innerText();
   assert(badge.includes('100% Local'), `English privacy badge missing: ${badge}`);
   assert((await page.locator('#privacy-hero').innerText()).includes('Your PDFs Never Leave Your Device'), 'Hero privacy line missing');
-  assert((await page.locator('h1').innerText()) === 'PDF Local', 'App title missing');
+  assert((await page.locator('h1').innerText()).includes('Merge and split PDFs'), 'Benefit headline missing');
+  assert(await page.locator('#try-example').isVisible(), 'Try an example button missing');
   assert(await page.locator('#guide-en').isVisible(), 'English guides should be visible');
   assert(!(await page.locator('#guide-ko').isVisible()), 'Korean guides should be hidden in English');
   assert(await page.locator('#workflow-en').isVisible(), 'English workflow section should be visible');
@@ -191,10 +192,20 @@ async function main() {
   await page.click('#merge-run');
   const download = await downloadPromise;
   assert(download.suggestedFilename() === 'pdf-local-merged.pdf', 'Merged download name mismatch');
+  await page.waitForSelector('#merge-result:not(.hidden)');
   await page.waitForSelector('#merge-next:not(.hidden)');
   await page.waitForSelector('#result-starter:not(.hidden)');
+  assert((await page.locator('#merge-result [data-result-name]').innerText()) === 'pdf-local-merged.pdf', 'Merge result filename missing');
   assert((await page.locator('#merge-next a[href*="sheetfix-local"]').count()) === 1, 'Merge result sister CTA missing');
   assert((await page.locator('#result-gumroad').getAttribute('href')) === STARTER_RESULT_EN, 'Merge result starter CTA missing');
+
+  await page.goto(`${BASE}/?lang=en&tab=merge`, { waitUntil: 'networkidle' });
+  const exampleDownload = page.waitForEvent('download');
+  await page.click('#try-example');
+  assert((await exampleDownload).suggestedFilename() === 'pdf-local-merged.pdf', 'Example button should download a merged PDF');
+  await page.waitForSelector('#merge-result:not(.hidden)');
+  assert((await page.locator('#merge-list .file-row').count()) === 2, 'Example should load two sample PDFs');
+  assert((await page.locator('#merge-ok').innerText()).includes('Done'), 'Example should finish with a result status');
 
   await page.goto(`${BASE}/?lang=en&tab=split`, { waitUntil: 'networkidle' });
   assert(await page.locator('#panel-split').evaluate((node) => node.classList.contains('active')), 'Deep link tab=split failed');
@@ -339,10 +350,18 @@ async function main() {
   assert(await mobile.locator('#tab-clean').isVisible(), 'Mobile tabs missing');
   const overflow = await mobile.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   assert(overflow <= 0, `Mobile horizontal overflow: ${overflow}px`);
-  for (const selector of ['#tab-merge', '#tab-clean', '#merge-run', '#lang-toggle', '#merge-sample']) {
+  for (const selector of ['#tab-merge', '#tab-clean', '#merge-run', '#lang-toggle', '#merge-sample', '#try-example']) {
     const box = await mobile.locator(selector).boundingBox();
     assert(box && box.height >= 44 && box.width >= 44, `${selector} touch target too small: ${JSON.stringify(box)}`);
   }
+  const tryBox = await mobile.locator('#try-example').boundingBox();
+  const dropBox = await mobile.locator('#merge-drop').boundingBox();
+  assert(tryBox && tryBox.y + tryBox.height <= 844, `Try example should sit on the first mobile screen: ${JSON.stringify(tryBox)}`);
+  assert(dropBox && dropBox.y < 844, `Drop zone should start on the first mobile screen: ${JSON.stringify(dropBox)}`);
+  const mobileExample = mobile.waitForEvent('download');
+  await mobile.click('#try-example');
+  assert((await mobileExample).suggestedFilename() === 'pdf-local-merged.pdf', 'Mobile example should download a merged PDF');
+  await mobile.waitForSelector('#merge-result:not(.hidden)');
   const mobileCls = await measureCls(mobile);
   assert(mobileCls < 0.05, `Mobile EN CLS too high: ${mobileCls}`);
   console.log(`mobile KR CLS ${mobileKrCls}`);

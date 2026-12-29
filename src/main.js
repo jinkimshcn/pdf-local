@@ -31,7 +31,8 @@ const state = {
   organize: { name: '', bytes: null, pages: [], thumbs: [] },
   images: [],
   clean: { name: '', bytes: null, metadata: null },
-  lastStatus: null
+  lastStatus: null,
+  lastResult: null
 };
 
 const $ = (id) => document.getElementById(id);
@@ -114,6 +115,8 @@ function applyI18n() {
   renderImageList();
   renderMetadata();
   refreshStatusCopy();
+  refreshResultCopy();
+  syncActionState();
 }
 
 function persistUrl() {
@@ -149,6 +152,39 @@ function statusKeyFromMessage(message) {
   return '';
 }
 
+function formatBytes(size) {
+  if (size < 1024) return `${size} B`;
+  if (size < 1024 * 1024) return `${(size / 1024).toFixed(1)} KB`;
+  return `${(size / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function hideResult(prefix) {
+  const card = $(`${prefix}-result`);
+  if (card) card.classList.add('hidden');
+  if (state.lastResult && state.lastResult.prefix === prefix) state.lastResult = null;
+}
+
+function showResult(prefix, payload) {
+  const card = $(`${prefix}-result`);
+  if (!card) return;
+  const pagesLabel = payload.pageCount === 1 ? t('page') : t('pages');
+  card.querySelector('[data-result-name]').textContent = payload.filename;
+  card.querySelector('[data-result-meta]').textContent = `${payload.pageCount} ${pagesLabel} · ${formatBytes(payload.bytes.byteLength)}`;
+  card.classList.remove('hidden');
+  state.lastResult = { prefix, ...payload };
+}
+
+function refreshResultCopy() {
+  const last = state.lastResult;
+  if (!last) return;
+  showResult(last.prefix, last);
+}
+
+function syncActionState() {
+  const mergeRun = $('merge-run');
+  if (mergeRun) mergeRun.disabled = state.merge.length < 2;
+}
+
 function showStatus(prefix, kind, message) {
   const error = $(`${prefix}-error`);
   const ok = $(`${prefix}-ok`);
@@ -157,6 +193,7 @@ function showStatus(prefix, kind, message) {
   error.classList.add('hidden');
   ok.classList.add('hidden');
   if (next) next.classList.add('hidden');
+  if (kind !== 'ok') hideResult(prefix);
   if (starter && kind !== 'ok') starter.classList.add('hidden');
   if (!message) {
     announce(kind, '');
@@ -216,6 +253,10 @@ function bindDropzone(zone, input, onFiles) {
     const files = [...(event.dataTransfer.files || [])];
     if (files.length) await onFiles(files);
   });
+  zone.addEventListener('click', (event) => {
+    if (event.target.closest('button, label, a, input')) return;
+    input.click();
+  });
   input.addEventListener('change', async () => {
     const files = [...(input.files || [])];
     input.value = '';
@@ -272,6 +313,7 @@ function renderMergeList() {
     );
     list.append(row);
   });
+  syncActionState();
 }
 
 function cloneCanvas(source) {
@@ -300,6 +342,7 @@ async function addMergeFiles(files) {
       state.merge.push({ name: file.name, bytes, pageCount: info.pageCount });
     }
     renderMergeList();
+    hideResult('merge');
   } catch (error) {
     showStatus('merge', 'error', error.message === t('fileTooLarge') ? error.message : t('pdfError'));
   }
@@ -317,6 +360,7 @@ async function loadSampleInto(target) {
       { name: 'sample-b.pdf', bytes: second, pageCount: infoB.pageCount }
     ];
     renderMergeList();
+    hideResult('merge');
     return;
   }
   await loadPdfTarget(target, 'sample.pdf', bytes);
@@ -548,6 +592,65 @@ async function prepareImagesForPdf() {
   return prepared;
 }
 
+async function runMerge() {
+  showStatus('merge', 'error', '');
+  if (state.merge.length < 2) {
+    showStatus('merge', 'error', t('needTwo'));
+    return;
+  }
+  try {
+    showStatus('merge', 'ok', t('working'));
+    const bytes = await mergePdfs(state.merge.map((item) => item.bytes));
+    const info = await inspectPdf(bytes);
+    downloadPdf(bytes, 'pdf-local-merged.pdf');
+    showResult('merge', {
+      filename: 'pdf-local-merged.pdf',
+      bytes,
+      pageCount: info.pageCount,
+      mime: 'application/pdf'
+    });
+    showStatus('merge', 'ok', t('done'));
+  } catch {
+    showStatus('merge', 'error', t('pdfError'));
+  }
+}
+
+async function runExample(tab) {
+  const target = TABS.includes(tab) ? tab : 'merge';
+  setTab(target);
+  try {
+    if (target === 'merge') {
+      await loadSampleInto('merge');
+      await runMerge();
+      return;
+    }
+    if (target === 'split') {
+      await loadSampleInto('split');
+      $('split-range').value = '1';
+      $('split-extract').click();
+      return;
+    }
+    if (target === 'organize') {
+      await loadSampleInto('organize');
+      if (state.organize.pages[0]) rotateOrganizePage(0, 90);
+      $('organize-run').click();
+      return;
+    }
+    if (target === 'img2pdf') {
+      $('img-sample').click();
+      $('img-run').click();
+      return;
+    }
+    if (target === 'clean') {
+      await loadSampleInto('clean');
+      $('clean-run').click();
+    }
+  } catch {
+    const prefix = target === 'img2pdf' ? 'img' : target;
+    showStatus(prefix, 'error', t('pdfError'));
+  }
+}
+
 function bindUi() {
   $('lang-toggle').addEventListener('click', () => {
     state.lang = state.lang === 'ko' ? 'en' : 'ko';
@@ -604,22 +707,29 @@ function bindUi() {
       { name: 'sample-b.png', bytes: SAMPLE_PNG, mime: 'image/png', kind: 'png' }
     ];
     renderImageList();
+    hideResult('img');
+  });
+
+  $('try-example').addEventListener('click', () => runExample(state.tab));
+  $('merge-try').addEventListener('click', () => runExample('merge'));
+  $('split-try').addEventListener('click', () => runExample('split'));
+  $('organize-try').addEventListener('click', () => runExample('organize'));
+  $('img-try').addEventListener('click', () => runExample('img2pdf'));
+  $('clean-try').addEventListener('click', () => runExample('clean'));
+
+  ['merge', 'split', 'organize', 'img', 'clean'].forEach((prefix) => {
+    const button = $(`${prefix}-download`);
+    if (!button) return;
+    button.addEventListener('click', () => {
+      const last = state.lastResult;
+      if (!last || last.prefix !== prefix) return;
+      if (last.mime === 'application/zip') downloadBlob(new Blob([last.bytes], { type: last.mime }), last.filename);
+      else downloadPdf(last.bytes, last.filename);
+    });
   });
 
   $('merge-run').addEventListener('click', async () => {
-    showStatus('merge', 'error', '');
-    if (state.merge.length < 2) {
-      showStatus('merge', 'error', t('needTwo'));
-      return;
-    }
-    try {
-      showStatus('merge', 'ok', t('working'));
-      const bytes = await mergePdfs(state.merge.map((item) => item.bytes));
-      downloadPdf(bytes, 'pdf-local-merged.pdf');
-      showStatus('merge', 'ok', t('done'));
-    } catch {
-      showStatus('merge', 'error', t('pdfError'));
-    }
+    await runMerge();
   });
 
   $('split-extract').addEventListener('click', async () => {
@@ -632,6 +742,7 @@ function bindUi() {
       const pages = selectedSplitPages();
       const bytes = await extractPages(state.split.bytes, pages);
       downloadPdf(bytes, 'pdf-local-extract.pdf');
+      showResult('split', { filename: 'pdf-local-extract.pdf', bytes, pageCount: pages.length, mime: 'application/pdf' });
       showStatus('split', 'ok', t('done'));
     } catch (error) {
       showStatus('split', 'error', error.message === t('badRange') ? error.message : t('pdfError'));
@@ -649,6 +760,12 @@ function bindUi() {
       if (pages.length >= state.split.pageCount) throw new Error(t('keepOne'));
       const bytes = await deletePages(state.split.bytes, pages);
       downloadPdf(bytes, 'pdf-local-deleted.pdf');
+      showResult('split', {
+        filename: 'pdf-local-deleted.pdf',
+        bytes,
+        pageCount: state.split.pageCount - pages.length,
+        mime: 'application/pdf'
+      });
       showStatus('split', 'ok', t('done'));
     } catch (error) {
       const message = error.message === t('badRange') || error.message === t('keepOne') ? error.message : t('pdfError');
@@ -671,6 +788,12 @@ function bindUi() {
         }))
       );
       downloadBlob(new Blob([zip], { type: 'application/zip' }), 'pdf-local-split.zip');
+      showResult('split', {
+        filename: 'pdf-local-split.zip',
+        bytes: zip,
+        pageCount: pages.length,
+        mime: 'application/zip'
+      });
       showStatus('split', 'ok', t('done'));
     } catch {
       showStatus('split', 'error', t('pdfError'));
@@ -688,6 +811,12 @@ function bindUi() {
     try {
       const bytes = await organizePdf(state.organize.bytes, state.organize.pages);
       downloadPdf(bytes, 'pdf-local-organized.pdf');
+      showResult('organize', {
+        filename: 'pdf-local-organized.pdf',
+        bytes,
+        pageCount: state.organize.pages.length,
+        mime: 'application/pdf'
+      });
       showStatus('organize', 'ok', t('done'));
     } catch {
       showStatus('organize', 'error', t('pdfError'));
@@ -707,6 +836,12 @@ function bindUi() {
         marginMm: Number($('img-margin').value) || 0
       });
       downloadPdf(bytes, 'pdf-local-images.pdf');
+      showResult('img', {
+        filename: 'pdf-local-images.pdf',
+        bytes,
+        pageCount: state.images.length,
+        mime: 'application/pdf'
+      });
       showStatus('img', 'ok', t('done'));
     } catch {
       showStatus('img', 'error', t('imageError'));
@@ -732,6 +867,12 @@ function bindUi() {
       state.clean.bytes = bytes;
       state.clean.metadata = info.metadata;
       renderMetadata();
+      showResult('clean', {
+        filename: 'pdf-local-clean.pdf',
+        bytes,
+        pageCount: info.pageCount,
+        mime: 'application/pdf'
+      });
       showStatus('clean', 'ok', t('done'));
     } catch {
       showStatus('clean', 'error', t('pdfError'));

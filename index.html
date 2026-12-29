@@ -206,9 +206,18 @@
 
     <main class="wrap">
       <section class="hero">
-        <h1>PDF Local</h1>
-        <p data-i18n="tagline">PDF 병합, 분할, 회전, 이미지 변환, 메타데이터 삭제를 이 기기 안에서 처리합니다</p>
-        <div class="privacy-hero" id="privacy-hero" data-i18n="privacyHero">100% Local — Your PDFs Never Leave Your Device</div>
+        <p class="hero-kicker" data-i18n="heroKicker">브라우저 로컬 PDF 도구</p>
+        <h1 data-i18n="heroTitle">업로드 없이 이 기기에서 PDF 병합·분할</h1>
+        <p data-i18n="tagline">파일은 서버로 가지 않습니다. 병합, 분할, 회전, 이미지 변환, 메타데이터 삭제를 이 탭에서 끝냅니다</p>
+        <div class="privacy-hero" id="privacy-hero" data-i18n="privacyHero">100% 로컬 — PDF가 기기 밖으로 나가지 않습니다</div>
+        <ul class="trust-chips">
+          <li data-i18n="trustNoUpload">업로드 없음</li>
+          <li data-i18n="trustNoAccount">계정 없음</li>
+          <li data-i18n="trustUnlimited">하루 제한 없음</li>
+        </ul>
+        <div class="hero-actions">
+          <button class="btn btn-primary" id="try-example" type="button" data-i18n="tryExample">예시로 바로 해보기</button>
+        </div>
         <p class="hero-meta" data-i18n="unlimited">무제한 로컬 사용 · 계정 없음 · 업로드 없음</p>
       </section>
 
@@ -230,14 +239,21 @@
             <strong data-i18n="dropPdfs">PDF 파일을 여러 개 놓거나 선택하세요</strong>
             <span data-i18n="dropHint">파일은 이 기기 안에서만 읽습니다</span>
             <div class="row">
-              <label class="file-btn"><span data-i18n="pickFiles">파일 선택</span><input id="merge-input" type="file" accept="application/pdf,.pdf" multiple hidden /></label>
+              <label class="file-btn file-btn-primary"><span data-i18n="pickFiles">파일 선택</span><input id="merge-input" type="file" accept="application/pdf,.pdf" multiple hidden /></label>
               <button class="btn" id="merge-sample" type="button" data-i18n="loadSample">샘플 PDF 불러오기</button>
+              <button class="btn" id="merge-try" type="button" data-i18n="tryExample">예시로 바로 해보기</button>
             </div>
           </div>
           <div class="file-list" id="merge-list"></div>
-          <p class="empty" id="merge-empty" data-i18n="emptyList">파일을 불러오면 목록이 여기에 나타납니다</p>
+          <p class="empty empty-state" id="merge-empty" data-i18n="emptyList">아직 파일이 없습니다. 위에서 놓거나 예시를 눌러 보세요</p>
           <div class="toolbar">
-            <button class="btn btn-primary" id="merge-run" type="button" data-i18n="mergeAction">PDF 병합 후 받기</button>
+            <button class="btn btn-primary" id="merge-run" type="button" data-i18n="mergeAction" disabled>PDF 병합 후 받기</button>
+          </div>
+          <div class="result-card hidden" id="merge-result">
+            <p class="result-kicker" data-i18n="resultReady">결과 파일이 준비되었습니다</p>
+            <p class="result-name" data-result-name></p>
+            <p class="result-meta" data-result-meta></p>
+            <button class="btn btn-primary" id="merge-download" type="button" data-i18n="downloadAgain">다시 받기</button>
           </div>
           <p class="error hidden" id="merge-error"></p>
           <p class="ok hidden" id="merge-ok"></p>
@@ -257,8 +273,9 @@
             <strong data-i18n="dropPdf">PDF 파일을 놓거나 선택하세요</strong>
             <span data-i18n="dropHint">파일은 이 기기 안에서만 읽습니다</span>
             <div class="row">
-              <label class="file-btn"><span data-i18n="pickFiles">파일 선택</span><input id="split-input" type="file" accept="application/pdf,.pdf" hidden /></label>
+              <label class="file-btn file-btn-primary"><span data-i18n="pickFiles">파일 선택</span><input id="split-input" type="file" accept="application/pdf,.pdf" hidden /></label>
               <button class="btn" id="split-sample" type="button" data-i18n="loadSample">샘플 PDF 불러오기</button>
+              <button class="btn" id="split-try" type="button" data-i18n="tryExample">예시로 바로 해보기</button>
             </div>
           </div>
           <div class="field" style="margin-top:12px">
@@ -266,11 +283,17 @@
             <input id="split-range" type="text" data-i18n-placeholder="rangePlaceholder" placeholder="예: 1-3, 5, 8-10" />
           </div>
           <div class="page-grid" id="split-pages"></div>
-          <p class="empty" id="split-empty" data-i18n="emptyPages">PDF를 불러오면 페이지가 여기에 나타납니다</p>
+          <p class="empty empty-state" id="split-empty" data-i18n="emptyPages">PDF를 불러오면 페이지가 여기에 나타납니다</p>
           <div class="toolbar">
             <button class="btn btn-primary" id="split-extract" type="button" data-i18n="extractAction">선택 페이지 추출</button>
             <button class="btn" id="split-delete" type="button" data-i18n="deleteAction">선택 페이지 삭제</button>
             <button class="btn" id="split-all" type="button" data-i18n="splitAllAction">페이지마다 PDF로 분할</button>
+          </div>
+          <div class="result-card hidden" id="split-result">
+            <p class="result-kicker" data-i18n="resultReady">결과 파일이 준비되었습니다</p>
+            <p class="result-name" data-result-name></p>
+            <p class="result-meta" data-result-meta></p>
+            <button class="btn btn-primary" id="split-download" type="button" data-i18n="downloadAgain">다시 받기</button>
           </div>
           <p class="error hidden" id="split-error"></p>
           <p class="ok hidden" id="split-ok"></p>
@@ -290,8 +313,9 @@
             <strong data-i18n="dropPdf">PDF 파일을 놓거나 선택하세요</strong>
             <span data-i18n="dropHint">파일은 이 기기 안에서만 읽습니다</span>
             <div class="row">
-              <label class="file-btn"><span data-i18n="pickFiles">파일 선택</span><input id="organize-input" type="file" accept="application/pdf,.pdf" hidden /></label>
+              <label class="file-btn file-btn-primary"><span data-i18n="pickFiles">파일 선택</span><input id="organize-input" type="file" accept="application/pdf,.pdf" hidden /></label>
               <button class="btn" id="organize-sample" type="button" data-i18n="loadSample">샘플 PDF 불러오기</button>
+              <button class="btn" id="organize-try" type="button" data-i18n="tryExample">예시로 바로 해보기</button>
             </div>
           </div>
           <div class="toolbar">
@@ -299,9 +323,15 @@
             <button class="btn" id="organize-all-right" type="button" data-i18n="rotateAllRight">전체 오른쪽 90°</button>
           </div>
           <div class="page-grid" id="organize-pages"></div>
-          <p class="empty" id="organize-empty" data-i18n="emptyPages">PDF를 불러오면 페이지가 여기에 나타납니다</p>
+          <p class="empty empty-state" id="organize-empty" data-i18n="emptyPages">PDF를 불러오면 페이지가 여기에 나타납니다</p>
           <div class="toolbar">
             <button class="btn btn-primary" id="organize-run" type="button" data-i18n="exportOrganized">정리한 PDF 받기</button>
+          </div>
+          <div class="result-card hidden" id="organize-result">
+            <p class="result-kicker" data-i18n="resultReady">결과 파일이 준비되었습니다</p>
+            <p class="result-name" data-result-name></p>
+            <p class="result-meta" data-result-meta></p>
+            <button class="btn btn-primary" id="organize-download" type="button" data-i18n="downloadAgain">다시 받기</button>
           </div>
           <p class="error hidden" id="organize-error"></p>
           <p class="ok hidden" id="organize-ok"></p>
@@ -321,8 +351,9 @@
             <strong data-i18n="dropImages">PNG, JPG, WebP 이미지를 놓거나 선택하세요</strong>
             <span data-i18n="dropHint">파일은 이 기기 안에서만 읽습니다</span>
             <div class="row">
-              <label class="file-btn"><span data-i18n="pickFiles">파일 선택</span><input id="img-input" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" multiple hidden /></label>
+              <label class="file-btn file-btn-primary"><span data-i18n="pickFiles">파일 선택</span><input id="img-input" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" multiple hidden /></label>
               <button class="btn" id="img-sample" type="button" data-i18n="loadSampleImages">샘플 이미지 불러오기</button>
+              <button class="btn" id="img-try" type="button" data-i18n="tryExample">예시로 바로 해보기</button>
             </div>
           </div>
           <div class="grid-2" style="margin-top:12px">
@@ -340,9 +371,15 @@
             </div>
           </div>
           <div class="file-list" id="img-list"></div>
-          <p class="empty" id="img-empty" data-i18n="emptyList">파일을 불러오면 목록이 여기에 나타납니다</p>
+          <p class="empty empty-state" id="img-empty" data-i18n="emptyList">파일을 불러오면 목록이 여기에 나타납니다</p>
           <div class="toolbar">
             <button class="btn btn-primary" id="img-run" type="button" data-i18n="makePdf">PDF 만들기</button>
+          </div>
+          <div class="result-card hidden" id="img-result">
+            <p class="result-kicker" data-i18n="resultReady">결과 파일이 준비되었습니다</p>
+            <p class="result-name" data-result-name></p>
+            <p class="result-meta" data-result-meta></p>
+            <button class="btn btn-primary" id="img-download" type="button" data-i18n="downloadAgain">다시 받기</button>
           </div>
           <p class="error hidden" id="img-error"></p>
           <p class="ok hidden" id="img-ok"></p>
@@ -362,8 +399,9 @@
             <strong data-i18n="dropPdf">PDF 파일을 놓거나 선택하세요</strong>
             <span data-i18n="dropHint">파일은 이 기기 안에서만 읽습니다</span>
             <div class="row">
-              <label class="file-btn"><span data-i18n="pickFiles">파일 선택</span><input id="clean-input" type="file" accept="application/pdf,.pdf" hidden /></label>
+              <label class="file-btn file-btn-primary"><span data-i18n="pickFiles">파일 선택</span><input id="clean-input" type="file" accept="application/pdf,.pdf" hidden /></label>
               <button class="btn" id="clean-sample" type="button" data-i18n="loadSample">샘플 PDF 불러오기</button>
+              <button class="btn" id="clean-try" type="button" data-i18n="tryExample">예시로 바로 해보기</button>
             </div>
           </div>
           <h3 data-i18n="inspectMeta" style="margin:16px 0 8px;font-size:15px">메타데이터</h3>
@@ -400,6 +438,12 @@
           </div>
           <div class="toolbar">
             <button class="btn btn-primary" id="clean-run" type="button" data-i18n="cleanAction">정리한 PDF 받기</button>
+          </div>
+          <div class="result-card hidden" id="clean-result">
+            <p class="result-kicker" data-i18n="resultReady">결과 파일이 준비되었습니다</p>
+            <p class="result-name" data-result-name></p>
+            <p class="result-meta" data-result-meta></p>
+            <button class="btn btn-primary" id="clean-download" type="button" data-i18n="downloadAgain">다시 받기</button>
           </div>
           <p class="error hidden" id="clean-error"></p>
           <p class="ok hidden" id="clean-ok"></p>
