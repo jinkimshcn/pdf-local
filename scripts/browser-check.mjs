@@ -81,6 +81,9 @@ async function assertResultAndDownloadVisible(page, prefix, viewport) {
   assert(downloadBox, `${prefix} download button missing`);
   assert(cardBox.y >= 0 && cardBox.y < viewport.height, `${prefix} result card not on screen: ${JSON.stringify(cardBox)}`);
   assert(downloadBox.y >= 0 && downloadBox.y + downloadBox.height <= viewport.height + 1, `${prefix} download button not on screen: ${JSON.stringify(downloadBox)}`);
+  const headerBox = await page.locator('.topbar').boundingBox();
+  assert(headerBox, 'Sticky header missing');
+  assert(cardBox.y + 1 >= headerBox.y + headerBox.height, `${prefix} result card is under the sticky header: card=${JSON.stringify(cardBox)} header=${JSON.stringify(headerBox)}`);
 }
 
 async function assertNoStoreHome(page, label) {
@@ -183,9 +186,12 @@ async function main() {
   assert(enHome.ok() && enHome.status() === 200, `EN home HTTP ${enHome && enHome.status()}`);
   const badge = await page.locator('#privacy-badge').innerText();
   assert(badge.includes('100% Local'), `English privacy badge missing: ${badge}`);
-  assert((await page.locator('#privacy-hero').innerText()).includes('Your PDFs Never Leave Your Device'), 'Hero privacy line missing');
+  assert((await page.locator('#privacy-hero').count()) === 0, 'Hero privacy badge should be removed');
+  assert((await page.locator('.hero-meta').count()) === 0, 'Hero trust line should be removed');
   assert((await page.locator('h1').innerText()).includes('Merge and split PDFs'), 'Benefit headline missing');
   assert(await page.locator('#try-example').isVisible(), 'Try an example button missing');
+  assert((await page.locator('[data-i18n="tryExample"]').count()) === 5, 'Each tool should keep one example button');
+  assert((await page.locator('#merge-sample, #split-sample, #organize-sample, #img-sample, #clean-sample').count()) === 0, 'Sample-only buttons should be removed');
   assert(await page.locator('#guide-en').isVisible(), 'English guides should be visible');
   assert(!(await page.locator('#guide-ko').isVisible()), 'Korean guides should be hidden in English');
   assert(await page.locator('#workflow-en').isVisible(), 'English workflow section should be visible');
@@ -209,9 +215,9 @@ async function main() {
   console.log(`desktop EN CLS ${cls}`);
   console.log(`desktop KR CLS ${krCls}`);
 
-  await page.click('#merge-sample');
+  await page.setInputFiles('#merge-input', [pdfA, pdfB]);
   await page.waitForSelector('#merge-list .file-row');
-  assert((await page.locator('#merge-list .file-row').count()) === 2, 'Sample merge should load two PDFs');
+  assert((await page.locator('#merge-list .file-row').count()) === 2, 'Merge should load two PDFs');
   const downloadPromise = page.waitForEvent('download');
   await page.click('#merge-run');
   const download = await downloadPromise;
@@ -267,7 +273,7 @@ async function main() {
 
   await page.goto(`${BASE}/?lang=ko&tab=organize`, { waitUntil: 'networkidle' });
   assert((await page.locator('#privacy-badge').innerText()).includes('100% 로컬'), 'Korean privacy badge missing');
-  await page.click('#organize-sample');
+  await page.setInputFiles('#organize-input', pdfA);
   await page.waitForSelector('#organize-pages .page-card');
   await page.locator('#organize-pages .page-card').first().getByRole('button', { name: '오른쪽 90°' }).click();
   const organizeDownload = page.waitForEvent('download');
@@ -275,10 +281,8 @@ async function main() {
   assert((await organizeDownload).suggestedFilename() === 'pdf-local-organized.pdf', 'Organize download missing');
 
   await page.goto(`${BASE}/?lang=en&tab=img2pdf`, { waitUntil: 'networkidle' });
-  await page.click('#img-sample');
-  await page.waitForSelector('#img-list .file-row');
   const imgDownload = page.waitForEvent('download');
-  await page.click('#img-run');
+  await page.click('#img-try');
   assert((await imgDownload).suggestedFilename() === 'pdf-local-images.pdf', 'Images-to-PDF download missing');
   await page.waitForSelector('#img-next:not(.hidden)');
   assert((await page.locator('#img-next a[href*="imgclean-local"]').count()) === 1, 'Images result sister CTA missing');
@@ -383,24 +387,31 @@ async function main() {
   assert(mobileEn.ok() && mobileEn.status() === 200, `Mobile EN home HTTP ${mobileEn && mobileEn.status()}`);
   await assertStarterState(mobile, 'en');
   await assertSiteIndexLanguage(mobile, 'en');
+  const mobileCls = await measureCls(mobile);
+  assert(mobileCls <= 0.02, `Mobile EN CLS too high: ${mobileCls}`);
   await mobile.click('#lang-toggle');
   await assertStarterState(mobile, 'ko');
   await assertSiteIndexLanguage(mobile, 'ko');
   await mobile.click('#lang-toggle');
   await assertStarterState(mobile, 'en');
   await assertSiteIndexLanguage(mobile, 'en');
-  assert(await mobile.locator('#privacy-hero').isVisible(), 'Mobile privacy hero missing');
+  assert(await mobile.locator('#privacy-badge').isVisible(), 'Mobile privacy badge missing');
+  assert((await mobile.locator('#privacy-hero').count()) === 0, 'Mobile hero privacy badge should be removed');
   assert(await mobile.locator('#tab-clean').isVisible(), 'Mobile tabs missing');
+  const headerBox = await mobile.locator('.topbar').boundingBox();
+  assert(headerBox && headerBox.height <= 96, `Mobile header should stay within two lines: ${JSON.stringify(headerBox)}`);
   const overflow = await mobile.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   assert(overflow <= 0, `Mobile horizontal overflow: ${overflow}px`);
-  for (const selector of ['#tab-merge', '#tab-clean', '#merge-run', '#lang-toggle', '#merge-sample', '#try-example']) {
+  for (const selector of ['#tab-merge', '#tab-clean', '#merge-run', '#lang-toggle', '#try-example']) {
     const box = await mobile.locator(selector).boundingBox();
     assert(box && box.height >= 44 && box.width >= 44, `${selector} touch target too small: ${JSON.stringify(box)}`);
   }
   const tryBox = await mobile.locator('#try-example').boundingBox();
   const dropBox = await mobile.locator('#merge-drop').boundingBox();
+  const emptyBox = await mobile.locator('#merge-empty').boundingBox();
   assert(tryBox && tryBox.y + tryBox.height <= 844, `Try example should sit on the first mobile screen: ${JSON.stringify(tryBox)}`);
   assert(dropBox && dropBox.y < 844, `Drop zone should start on the first mobile screen: ${JSON.stringify(dropBox)}`);
+  assert(emptyBox && emptyBox.y < 844, `File list empty state should start on the first mobile screen: ${JSON.stringify(emptyBox)}`);
   await assertNoHangul(mobile, 'Mobile EN first screen');
   const mobileExample = mobile.waitForEvent('download');
   await mobile.click('#try-example');
@@ -408,10 +419,11 @@ async function main() {
   await mobile.waitForSelector('#merge-result:not(.hidden)');
   await assertNoHangul(mobile, 'Mobile EN merge example');
   await assertResultAndDownloadVisible(mobile, 'merge', { width: 390, height: 844 });
-  const mobileCls = await measureCls(mobile);
-  assert(mobileCls < 0.05, `Mobile EN CLS too high: ${mobileCls}`);
+  const mobileExampleCls = await measureCls(mobile);
+  assert(mobileExampleCls <= 0.02, `Mobile EN CLS after example too high: ${mobileExampleCls}`);
   console.log(`mobile KR CLS ${mobileKrCls}`);
   console.log(`mobile EN CLS ${mobileCls}`);
+  console.log(`mobile EN CLS after example ${mobileExampleCls}`);
 
   await browser.close();
 
@@ -423,7 +435,8 @@ async function main() {
     desktopKrCls: krCls,
     desktopEnCls: cls,
     mobileKrCls,
-    mobileEnCls: mobileCls
+    mobileEnCls: mobileCls,
+    mobileEnExampleCls: mobileExampleCls
   }));
 }
 

@@ -208,16 +208,11 @@
       <section class="hero">
         <h1 data-i18n="heroTitle">업로드 없이 이 기기에서 PDF 병합·분할</h1>
         <p data-i18n="tagline">파일은 서버로 가지 않습니다. 병합, 분할, 회전, 이미지 변환, 메타데이터 삭제를 이 탭에서 끝냅니다</p>
-        <div class="privacy-hero" id="privacy-hero" data-i18n="privacyHero">100% 로컬 — PDF가 기기 밖으로 나가지 않습니다</div>
         <ul class="trust-chips">
           <li data-i18n="trustNoUpload">업로드 없음</li>
           <li data-i18n="trustNoAccount">계정 없음</li>
           <li data-i18n="trustUnlimited">하루 제한 없음</li>
         </ul>
-        <div class="hero-actions">
-          <button class="btn" id="try-example" type="button" data-i18n="tryExample">예시로 바로 해보기</button>
-        </div>
-        <p class="hero-meta" data-i18n="unlimited">무제한 로컬 사용 · 계정 없음 · 업로드 없음</p>
       </section>
 
       <section id="tool" tabindex="-1">
@@ -239,8 +234,7 @@
             <span data-i18n="dropHint">파일은 이 기기 안에서만 읽습니다</span>
             <div class="row">
               <label class="file-btn file-btn-primary"><span data-i18n="pickFiles">파일 선택</span><input id="merge-input" type="file" accept="application/pdf,.pdf" multiple hidden /></label>
-              <button class="btn" id="merge-sample" type="button" data-i18n="loadSample">샘플 PDF 불러오기</button>
-              <button class="btn" id="merge-try" type="button" data-i18n="tryExample">예시로 바로 해보기</button>
+              <button class="btn" id="try-example" type="button" data-i18n="tryExample">예시로 바로 해보기</button>
             </div>
           </div>
           <div class="file-list" id="merge-list"></div>
@@ -273,7 +267,6 @@
             <span data-i18n="dropHint">파일은 이 기기 안에서만 읽습니다</span>
             <div class="row">
               <label class="file-btn file-btn-primary"><span data-i18n="pickFiles">파일 선택</span><input id="split-input" type="file" accept="application/pdf,.pdf" hidden /></label>
-              <button class="btn" id="split-sample" type="button" data-i18n="loadSample">샘플 PDF 불러오기</button>
               <button class="btn" id="split-try" type="button" data-i18n="tryExample">예시로 바로 해보기</button>
             </div>
           </div>
@@ -313,7 +306,6 @@
             <span data-i18n="dropHint">파일은 이 기기 안에서만 읽습니다</span>
             <div class="row">
               <label class="file-btn file-btn-primary"><span data-i18n="pickFiles">파일 선택</span><input id="organize-input" type="file" accept="application/pdf,.pdf" hidden /></label>
-              <button class="btn" id="organize-sample" type="button" data-i18n="loadSample">샘플 PDF 불러오기</button>
               <button class="btn" id="organize-try" type="button" data-i18n="tryExample">예시로 바로 해보기</button>
             </div>
           </div>
@@ -351,7 +343,6 @@
             <span data-i18n="dropHint">파일은 이 기기 안에서만 읽습니다</span>
             <div class="row">
               <label class="file-btn file-btn-primary"><span data-i18n="pickFiles">파일 선택</span><input id="img-input" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" multiple hidden /></label>
-              <button class="btn" id="img-sample" type="button" data-i18n="loadSampleImages">샘플 이미지 불러오기</button>
               <button class="btn" id="img-try" type="button" data-i18n="tryExample">예시로 바로 해보기</button>
             </div>
           </div>
@@ -399,7 +390,6 @@
             <span data-i18n="dropHint">파일은 이 기기 안에서만 읽습니다</span>
             <div class="row">
               <label class="file-btn file-btn-primary"><span data-i18n="pickFiles">파일 선택</span><input id="clean-input" type="file" accept="application/pdf,.pdf" hidden /></label>
-              <button class="btn" id="clean-sample" type="button" data-i18n="loadSample">샘플 PDF 불러오기</button>
               <button class="btn" id="clean-try" type="button" data-i18n="tryExample">예시로 바로 해보기</button>
             </div>
           </div>

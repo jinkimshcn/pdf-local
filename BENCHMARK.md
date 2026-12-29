@@ -48,10 +48,9 @@ Viewports checked: desktop 1280×800 and mobile 390×844
 ## What we changed
 
 - Benefit headline and shorter subhead in KR and EN; product name stays in the header.
-- Privacy claim kept, but shown once in the header badge and once as a compact hero line.
-- Trust chips for no upload, no account, and unlimited local use.
+- Privacy claim kept in the header badge, with three trust chips under the headline.
 - Larger drop zone; Choose files is the primary control; the whole zone opens the picker.
-- **Try an example** on the first screen runs the current tool and downloads a real result.
+- One **Try an example** control per tool loads the sample and downloads a real result.
 - Result card after a successful job, with download again.
 - Empty merge action stays disabled until two files are present.
 - Mobile: compact header, horizontally scrollable tabs, drop zone and example button on the first screen, file-row actions no longer stretch full width.

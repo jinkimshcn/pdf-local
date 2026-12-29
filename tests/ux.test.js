@@ -25,9 +25,28 @@ describe('first-screen UX and local example flow', () => {
       assert.match(html, new RegExp(`id="${prefix}-result"`));
       assert.match(html, new RegExp(`id="${prefix}-download"`));
     }
-    assert.match(html, /id="merge-try"/);
+    assert.match(html, /id="split-try"/);
     assert.match(main, /runExample/);
     assert.match(main, /showResult/);
+  });
+
+  it('keeps trust copy to the header badge and three chips', () => {
+    assert.equal(html.includes('id="privacy-hero"'), false);
+    assert.equal(html.includes('class="hero-meta"'), false);
+    assert.equal(html.includes('id="privacy-badge"'), true);
+    assert.equal((html.match(/class="trust-chips"/g) || []).length, 1);
+  });
+
+  it('keeps one example entry point per tool that runs immediately', () => {
+    assert.equal((html.match(/data-i18n="tryExample"/g) || []).length, 5);
+    assert.equal(html.includes('id="merge-sample"'), false);
+    assert.equal(html.includes('id="split-sample"'), false);
+    assert.equal(html.includes('id="organize-sample"'), false);
+    assert.equal(html.includes('id="img-sample"'), false);
+    assert.equal(html.includes('id="clean-sample"'), false);
+    assert.equal(html.includes('id="merge-try"'), false);
+    assert.match(html, /id="try-example"/);
+    assert.match(css, /scroll-margin-top:\s*calc\(var\(--sticky-header-height\)/);
   });
 
   it('does not introduce external fonts, trackers, or a banned radial palette', () => {
@@ -49,8 +68,10 @@ describe('first-screen UX and local example flow', () => {
   it('keeps one filled primary file action on the empty first screen', () => {
     const hero = html.match(/<section class="hero">[\s\S]*?<\/section>/);
     assert.ok(hero, 'Hero missing');
-    assert.equal(hero[0].includes('btn-primary'), false, 'Hero try-example should stay secondary');
+    assert.equal(hero[0].includes('btn-primary'), false, 'Hero should not add a second primary CTA');
+    assert.equal(hero[0].includes('try-example'), false, 'Hero should not repeat the example button');
     assert.match(html, /id="merge-drop"[\s\S]*file-btn-primary/);
+    assert.match(html, /id="try-example"[^>]*class="btn"|class="btn"[^>]*id="try-example"/);
     assert.equal(html.includes('hero-kicker'), false, 'Brand kicker under the header should stay removed');
     assert.match(css, /word-break:\s*keep-all/);
   });

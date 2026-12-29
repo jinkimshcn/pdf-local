@@ -70,6 +70,12 @@ function prefersReducedMotion() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+function syncStickyHeaderOffset() {
+  const header = document.querySelector('.topbar');
+  if (!header) return;
+  document.documentElement.style.setProperty('--sticky-header-height', `${Math.ceil(header.getBoundingClientRect().height)}px`);
+}
+
 function applyI18n() {
   const dict = STRINGS[state.lang];
   document.documentElement.lang = dict.htmlLang;
@@ -117,6 +123,7 @@ function applyI18n() {
   refreshStatusCopy();
   refreshResultCopy();
   syncActionState();
+  syncStickyHeaderOffset();
 }
 
 function persistUrl() {
@@ -172,6 +179,7 @@ function showResult(prefix, payload) {
   card.querySelector('[data-result-meta]').textContent = `${payload.pageCount} ${pagesLabel} · ${formatBytes(payload.bytes.byteLength)}`;
   card.classList.remove('hidden');
   state.lastResult = { prefix, ...payload };
+  syncStickyHeaderOffset();
   card.scrollIntoView({
     behavior: prefersReducedMotion() ? 'auto' : 'smooth',
     block: 'nearest',
@@ -582,6 +590,15 @@ function renderMetadata() {
   });
 }
 
+function loadSampleImages() {
+  state.images = [
+    { name: 'sample-a.png', bytes: SAMPLE_PNG, mime: 'image/png', kind: 'png' },
+    { name: 'sample-b.png', bytes: SAMPLE_PNG, mime: 'image/png', kind: 'png' }
+  ];
+  renderImageList();
+  hideResult('img');
+}
+
 async function prepareImagesForPdf() {
   const prepared = [];
   for (const image of state.images) {
@@ -642,7 +659,7 @@ async function runExample(tab) {
       return;
     }
     if (target === 'img2pdf') {
-      $('img-sample').click();
+      loadSampleImages();
       $('img-run').click();
       return;
     }
@@ -702,21 +719,7 @@ function bindUi() {
     }
   });
 
-  $('merge-sample').addEventListener('click', () => loadSampleInto('merge'));
-  $('split-sample').addEventListener('click', () => loadSampleInto('split'));
-  $('organize-sample').addEventListener('click', () => loadSampleInto('organize'));
-  $('clean-sample').addEventListener('click', () => loadSampleInto('clean'));
-  $('img-sample').addEventListener('click', () => {
-    state.images = [
-      { name: 'sample-a.png', bytes: SAMPLE_PNG, mime: 'image/png', kind: 'png' },
-      { name: 'sample-b.png', bytes: SAMPLE_PNG, mime: 'image/png', kind: 'png' }
-    ];
-    renderImageList();
-    hideResult('img');
-  });
-
-  $('try-example').addEventListener('click', () => runExample(state.tab));
-  $('merge-try').addEventListener('click', () => runExample('merge'));
+  $('try-example').addEventListener('click', () => runExample('merge'));
   $('split-try').addEventListener('click', () => runExample('split'));
   $('organize-try').addEventListener('click', () => runExample('organize'));
   $('img-try').addEventListener('click', () => runExample('img2pdf'));
@@ -892,6 +895,8 @@ function init() {
   bindUi();
   applyI18n();
   setTab(state.tab);
+  syncStickyHeaderOffset();
+  window.addEventListener('resize', syncStickyHeaderOffset);
 }
 
 init();
