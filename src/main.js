@@ -172,6 +172,11 @@ function showResult(prefix, payload) {
   card.querySelector('[data-result-meta]').textContent = `${payload.pageCount} ${pagesLabel} · ${formatBytes(payload.bytes.byteLength)}`;
   card.classList.remove('hidden');
   state.lastResult = { prefix, ...payload };
+  card.scrollIntoView({
+    behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+    block: 'nearest',
+    inline: 'nearest'
+  });
 }
 
 function refreshResultCopy() {

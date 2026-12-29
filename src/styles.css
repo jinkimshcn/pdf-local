@@ -153,14 +153,6 @@ button, input, select, textarea {
 
 .hero { padding: 22px 0 6px; }
 
-.hero-kicker {
-  margin: 0 0 8px;
-  color: var(--accent);
-  font-family: var(--mono);
-  font-size: 12px;
-  letter-spacing: 0.02em;
-}
-
 .hero h1 {
   margin: 0 0 8px;
   font-size: clamp(26px, 4vw, 38px);
@@ -503,6 +495,7 @@ select { height: 44px; }
   background: #102018;
   border-radius: 12px;
   padding: 14px 16px;
+  scroll-margin-top: 96px;
 }
 
 .result-kicker {
@@ -809,6 +802,28 @@ select { height: 44px; }
   line-height: 1.45;
 }
 
+html[lang="ko"] h1,
+html[lang="ko"] h2,
+html[lang="ko"] h3,
+html[lang="ko"] h4,
+html[lang="ko"] p,
+html[lang="ko"] .lead,
+html[lang="ko"] .privacy,
+html[lang="ko"] .privacy-hero,
+html[lang="ko"] .badge,
+html[lang="ko"] .trust-chips li,
+html[lang="ko"] .hero-meta,
+html[lang="ko"] .tab,
+html[lang="ko"] .dropzone strong,
+html[lang="ko"] .dropzone > span,
+html[lang="ko"] .empty,
+html[lang="ko"] summary,
+html[lang="ko"] label,
+html[lang="ko"] .btn,
+html[lang="ko"] .file-btn {
+  word-break: keep-all;
+}
+
 .hidden { display: none !important; }
 
 :focus-visible {
@@ -886,7 +901,17 @@ select { height: 44px; }
   .toolbar .btn,
   .jump-btn { width: 100%; }
   .row, .toolbar { width: 100%; }
+  .file-row .row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+  }
   .file-row .btn, .page-actions .btn { width: auto; min-width: 44px; }
+  .page-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  .page-actions .btn { width: 100%; }
   .next-step .btn, .result-card .btn { width: 100%; }
   .tabs { width: 100%; }
 }

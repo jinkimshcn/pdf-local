@@ -59,6 +59,30 @@ function localUrlForSitemapLoc(loc) {
   return `${ORIGIN}/pdf-local${loc.slice(SITE.length)}`;
 }
 
+const HANGUL = /[\uAC00-\uD7A3\u3131-\u318E]/;
+
+async function visibleText(page) {
+  return page.evaluate(() => document.body.innerText || '');
+}
+
+async function assertNoHangul(page, label) {
+  const text = await visibleText(page);
+  const match = text.match(HANGUL);
+  assert(!match, `${label} still has Hangul in visible text: ${match && match[0]}`);
+}
+
+async function assertResultAndDownloadVisible(page, prefix, viewport) {
+  const card = page.locator(`#${prefix}-result`);
+  const download = page.locator(`#${prefix}-download`);
+  await card.scrollIntoViewIfNeeded();
+  const cardBox = await card.boundingBox();
+  const downloadBox = await download.boundingBox();
+  assert(cardBox, `${prefix} result card missing`);
+  assert(downloadBox, `${prefix} download button missing`);
+  assert(cardBox.y >= 0 && cardBox.y < viewport.height, `${prefix} result card not on screen: ${JSON.stringify(cardBox)}`);
+  assert(downloadBox.y >= 0 && downloadBox.y + downloadBox.height <= viewport.height + 1, `${prefix} download button not on screen: ${JSON.stringify(downloadBox)}`);
+}
+
 async function assertNoStoreHome(page, label) {
   const storeHome = await page.locator('a[href^="https://jinkim6.gumroad.com/?"], a[href="https://jinkim6.gumroad.com"], a[href="https://jinkim6.gumroad.com/"]').count();
   assert(storeHome === 0, `${label} still has store-home links`);
@@ -206,6 +230,25 @@ async function main() {
   await page.waitForSelector('#merge-result:not(.hidden)');
   assert((await page.locator('#merge-list .file-row').count()) === 2, 'Example should load two sample PDFs');
   assert((await page.locator('#merge-ok').innerText()).includes('Done'), 'Example should finish with a result status');
+  await assertNoHangul(page, 'EN merge example');
+  await assertResultAndDownloadVisible(page, 'merge', { width: 1280, height: 800 });
+
+  const exampleTabs = [
+    { tab: 'split', prefix: 'split', file: 'pdf-local-extract.pdf' },
+    { tab: 'organize', prefix: 'organize', file: 'pdf-local-organized.pdf' },
+    { tab: 'img2pdf', prefix: 'img', file: 'pdf-local-images.pdf' },
+    { tab: 'clean', prefix: 'clean', file: 'pdf-local-clean.pdf' }
+  ];
+  for (const item of exampleTabs) {
+    await page.goto(`${BASE}/?lang=en&tab=${item.tab}`, { waitUntil: 'networkidle' });
+    await assertNoHangul(page, `EN ${item.tab} first screen`);
+    const downloadWait = page.waitForEvent('download');
+    await page.click(`#${item.tab === 'img2pdf' ? 'img' : item.tab}-try`);
+    assert((await downloadWait).suggestedFilename() === item.file, `${item.tab} example download mismatch`);
+    await page.waitForSelector(`#${item.prefix}-result:not(.hidden)`);
+    await assertNoHangul(page, `EN ${item.tab} example`);
+    await assertResultAndDownloadVisible(page, item.prefix, { width: 1280, height: 800 });
+  }
 
   await page.goto(`${BASE}/?lang=en&tab=split`, { waitUntil: 'networkidle' });
   assert(await page.locator('#panel-split').evaluate((node) => node.classList.contains('active')), 'Deep link tab=split failed');
@@ -358,10 +401,13 @@ async function main() {
   const dropBox = await mobile.locator('#merge-drop').boundingBox();
   assert(tryBox && tryBox.y + tryBox.height <= 844, `Try example should sit on the first mobile screen: ${JSON.stringify(tryBox)}`);
   assert(dropBox && dropBox.y < 844, `Drop zone should start on the first mobile screen: ${JSON.stringify(dropBox)}`);
+  await assertNoHangul(mobile, 'Mobile EN first screen');
   const mobileExample = mobile.waitForEvent('download');
   await mobile.click('#try-example');
   assert((await mobileExample).suggestedFilename() === 'pdf-local-merged.pdf', 'Mobile example should download a merged PDF');
   await mobile.waitForSelector('#merge-result:not(.hidden)');
+  await assertNoHangul(mobile, 'Mobile EN merge example');
+  await assertResultAndDownloadVisible(mobile, 'merge', { width: 390, height: 844 });
   const mobileCls = await measureCls(mobile);
   assert(mobileCls < 0.05, `Mobile EN CLS too high: ${mobileCls}`);
   console.log(`mobile KR CLS ${mobileKrCls}`);

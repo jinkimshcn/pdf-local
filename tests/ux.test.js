@@ -36,4 +36,22 @@ describe('first-screen UX and local example flow', () => {
     assert.match(html, /connect-src 'none'/);
     assert.equal((html.match(/https:\/\/jinkim6\.gumroad\.com\/l\//g) || []).length, 2);
   });
+
+  it('keeps every English UI string free of Hangul', () => {
+    const hangul = /[\uAC00-\uD7A3\u3131-\u318E]/;
+    for (const [key, value] of Object.entries(STRINGS.en)) {
+      if (typeof value !== 'string') continue;
+      assert.equal(hangul.test(value), false, `EN.${key} contains Hangul: ${value}`);
+    }
+    assert.equal(STRINGS.en.langSwitch, 'KR');
+  });
+
+  it('keeps one filled primary file action on the empty first screen', () => {
+    const hero = html.match(/<section class="hero">[\s\S]*?<\/section>/);
+    assert.ok(hero, 'Hero missing');
+    assert.equal(hero[0].includes('btn-primary'), false, 'Hero try-example should stay secondary');
+    assert.match(html, /id="merge-drop"[\s\S]*file-btn-primary/);
+    assert.equal(html.includes('hero-kicker'), false, 'Brand kicker under the header should stay removed');
+    assert.match(css, /word-break:\s*keep-all/);
+  });
 });
