@@ -183,15 +183,30 @@ const RESULT_ACTIONS = {
   clean: 'clean-run'
 };
 
+const RESULT_PICKERS = {
+  merge: 'merge-drop',
+  split: 'split-drop',
+  organize: 'organize-drop',
+  img: 'img-drop',
+  clean: 'clean-drop'
+};
+
 function setResultActionPrimary(prefix, isPrimary) {
   const button = $(RESULT_ACTIONS[prefix]);
   if (button) button.classList.toggle('btn-primary', isPrimary);
+}
+
+function setFilePickerPrimary(prefix, isPrimary) {
+  const zone = $(RESULT_PICKERS[prefix]);
+  const picker = zone && zone.querySelector('.file-btn');
+  if (picker) picker.classList.toggle('file-btn-primary', isPrimary);
 }
 
 function hideResult(prefix) {
   const card = $(`${prefix}-result`);
   if (card) card.classList.add('hidden');
   setResultActionPrimary(prefix, true);
+  setFilePickerPrimary(prefix, true);
   if (state.lastResult && state.lastResult.prefix === prefix) state.lastResult = null;
 }
 
@@ -203,6 +218,7 @@ function showResult(prefix, payload) {
   card.querySelector('[data-result-meta]').textContent = `${payload.pageCount} ${pagesLabel} · ${formatBytes(payload.bytes.byteLength)}`;
   card.classList.remove('hidden');
   setResultActionPrimary(prefix, false);
+  setFilePickerPrimary(prefix, false);
   state.lastResult = { prefix, ...payload };
   syncStickyHeaderOffset();
   card.scrollIntoView({

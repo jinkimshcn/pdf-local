@@ -71,6 +71,46 @@ async function assertNoHangul(page, label) {
   assert(!match, `${label} still has Hangul in visible text: ${match && match[0]}`);
 }
 
+function contrastRatio(foreground, background) {
+  const parse = (value) => {
+    const match = String(value).match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+    if (!match) return null;
+    return [Number(match[1]), Number(match[2]), Number(match[3])].map((channel) => {
+      const scaled = channel / 255;
+      return scaled <= 0.03928 ? scaled / 12.92 : ((scaled + 0.055) / 1.055) ** 2.4;
+    });
+  };
+  const fg = parse(foreground);
+  const bg = parse(background);
+  if (!fg || !bg) return 0;
+  const l1 = 0.2126 * fg[0] + 0.7152 * fg[1] + 0.0722 * fg[2];
+  const l2 = 0.2126 * bg[0] + 0.7152 * bg[1] + 0.0722 * bg[2];
+  const lighter = Math.max(l1, l2);
+  const darker = Math.min(l1, l2);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+async function assertButtonContrast(page, selector, label) {
+  const colors = await page.locator(selector).evaluate((node) => {
+    const style = getComputedStyle(node);
+    return { color: style.color, background: style.backgroundColor };
+  });
+  const ratio = contrastRatio(colors.color, colors.background);
+  assert(ratio >= 4.5, `${label} contrast ${ratio.toFixed(2)} is below 4.5: ${JSON.stringify(colors)}`);
+}
+
+async function assertOneFilledPrimary(page, label) {
+  const primaries = await page.locator('.panel.active .btn-primary, .panel.active .file-btn-primary').evaluateAll((nodes) =>
+    nodes
+      .filter((node) => {
+        const style = getComputedStyle(node);
+        return !node.disabled && style.display !== 'none' && style.visibility !== 'hidden' && node.offsetParent !== null;
+      })
+      .map((node) => node.id || node.className)
+  );
+  assert(primaries.length === 1, `${label} expected one filled primary, found ${primaries.join(', ') || 'none'}`);
+}
+
 async function assertResultAndDownloadVisible(page, prefix, viewport) {
   const card = page.locator(`#${prefix}-result`);
   const download = page.locator(`#${prefix}-download`);
@@ -190,6 +230,9 @@ async function main() {
   assert((await page.locator('.hero-meta').count()) === 0, 'Hero trust line should be removed');
   assert((await page.locator('h1').innerText()).includes('Merge and split PDFs'), 'Benefit headline missing');
   assert(await page.locator('#try-example').isVisible(), 'Try an example button missing');
+  assert(await page.locator('#merge-drop .file-btn').evaluate((node) => node.classList.contains('file-btn-primary')), 'Choose files should be primary before a result');
+  await assertOneFilledPrimary(page, 'EN first screen');
+  await assertButtonContrast(page, '#merge-drop .file-btn', 'Choose files');
   assert((await page.locator('[data-i18n="tryExample"]').count()) === 5, 'Each tool should keep one example button');
   assert((await page.locator('#merge-sample, #split-sample, #organize-sample, #img-sample, #clean-sample').count()) === 0, 'Sample-only buttons should be removed');
   assert(await page.locator('#guide-en').isVisible(), 'English guides should be visible');
@@ -238,6 +281,10 @@ async function main() {
   assert((await page.locator('#merge-ok').innerText()).includes('Done'), 'Example should finish with a result status');
   assert(((await page.locator('#merge-run').getAttribute('class')) || '').includes('btn-primary') === false, 'Merge action should become secondary after a result');
   assert(((await page.locator('#merge-download').getAttribute('class')) || '').includes('btn-primary'), 'Download again should stay primary after a result');
+  assert(((await page.locator('#merge-drop .file-btn').getAttribute('class')) || '').includes('file-btn-primary') === false, 'Choose files should become secondary after a result');
+  await assertOneFilledPrimary(page, 'EN merge result');
+  await assertButtonContrast(page, '#merge-download', 'Download again');
+  await assertButtonContrast(page, '#merge-drop .file-btn', 'Choose files after result');
   await assertNoHangul(page, 'EN merge example');
   await assertResultAndDownloadVisible(page, 'merge', { width: 1280, height: 800 });
 
@@ -426,6 +473,9 @@ async function main() {
   await mobile.waitForSelector('#merge-result:not(.hidden)');
   assert(((await mobile.locator('#merge-run').getAttribute('class')) || '').includes('btn-primary') === false, 'Mobile merge action should become secondary after a result');
   assert(((await mobile.locator('#merge-download').getAttribute('class')) || '').includes('btn-primary'), 'Mobile download again should stay primary after a result');
+  assert(((await mobile.locator('#merge-drop .file-btn').getAttribute('class')) || '').includes('file-btn-primary') === false, 'Mobile Choose files should become secondary after a result');
+  await assertOneFilledPrimary(mobile, 'Mobile EN merge result');
+  await assertButtonContrast(mobile, '#merge-download', 'Mobile download again');
   await assertNoHangul(mobile, 'Mobile EN merge example');
   await assertResultAndDownloadVisible(mobile, 'merge', { width: 390, height: 844 });
   const mobileExampleCls = await measureCls(mobile);

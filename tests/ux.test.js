@@ -83,4 +83,10 @@ describe('first-screen UX and local example flow', () => {
     assert.match(css, /tabs-at-end/);
     assert.equal(/radial-gradient|sunburst|conic-gradient/i.test(css), false);
   });
+
+  it('makes Download the only filled primary after a result', () => {
+    assert.match(main, /setFilePickerPrimary/);
+    assert.match(main, /file-btn-primary/);
+    assert.match(html, /id="merge-download"[^>]*btn-primary|class="btn btn-primary"[^>]*id="merge-download"/);
+  });
 });
